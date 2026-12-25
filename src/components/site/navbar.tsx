@@ -28,7 +28,7 @@ export function Navbar() {
               key={l.href}
               href={l.href}
               className={cn(
-                "px-2.5 py-1.5 text-[15px] text-ink transition-colors hover:bg-ink hover:text-white md:px-3.5",
+                "px-2.5 py-1.5 text-[15px] text-ink transition-colors hover:bg-ink hover:text-white md:px-2 lg:px-3.5",
                 // Very narrow phones have room for four links; contact is in the footer.
                 l.href === "#contact" && "max-[359px]:hidden",
               )}
