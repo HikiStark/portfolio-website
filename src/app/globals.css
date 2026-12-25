@@ -4,26 +4,23 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Design tokens — sampled from the Prowl reference shots */
+/* Design tokens */
 @theme {
-  --color-brand: #4033ff;
-  --color-brand-soft: #ecebff;
-  --color-brand-mist: #d9d6ff;
-  --color-canvas: #f6f6f6;
+  --color-brand: #3a2ee6;
+  --color-brand-soft: #eeedfd;
+  --color-canvas: #fbfbfc;
   --color-surface: #ffffff;
-  --color-ink: #1b1b1b;
-  --color-body: #5e5e5e;
-  --color-subtle: #8a8a8a;
-  --color-line: #cfcfcf;
-  --color-rule: #e4e4e4;
-  --color-hatch: #e2e4e5;
-  --color-hover: #efefef;
+  --color-ink: #14141a;
+  --color-body: #4c4c57;
+  --color-subtle: #6f6f7b;
+  --color-line: #c9c9d2;
+  --color-rule: #e6e6ec;
+  --color-hover: #f0f0f4;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -66,7 +63,7 @@
 
 /* shadcn/ui tokens, mapped onto the site palette */
 :root {
-  --background: #f6f6f6;
+  --background: #fbfbfc;
   --foreground: #1b1b1b;
   --card: #ffffff;
   --card-foreground: #1b1b1b;
@@ -83,8 +80,8 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: #e4e4e4;
   --input: #e4e4e4;
-  --ring: #4033ff;
-  --chart-1: #4033ff;
+  --ring: #3a2ee6;
+  --chart-1: #3a2ee6;
   --chart-2: #8a8a8a;
   --chart-3: #ecebff;
   --chart-4: #1b1b1b;
@@ -92,47 +89,22 @@
   --radius: 0.625rem;
   --sidebar: #ffffff;
   --sidebar-foreground: #1b1b1b;
-  --sidebar-primary: #4033ff;
+  --sidebar-primary: #3a2ee6;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #efefef;
   --sidebar-accent-foreground: #1b1b1b;
   --sidebar-border: #e4e4e4;
-  --sidebar-ring: #4033ff;
+  --sidebar-ring: #3a2ee6;
 }
 
-/* Diagonal hatch used for gutters and section bands */
-@utility bg-hatch {
-  background-color: var(--color-canvas);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M-1 1l2-2M0 9l9-9M8 10l2-2' stroke='%23e2e4e5' stroke-width='1'/%3E%3C/svg%3E");
-}
-
-/* Dashed hairlines (5px dash, 5px gap) */
-@utility dash-x {
-  background-image: repeating-linear-gradient(to right, var(--color-line) 0 5px, transparent 5px 10px);
-}
-
-@utility dash-y {
-  background-image: repeating-linear-gradient(to bottom, var(--color-line) 0 5px, transparent 5px 10px);
-}
-
-@layer components {
-  /* Page frame: dashed vertical rails on both edges */
-  .frame::before,
-  .frame::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    z-index: 1;
-    width: 1px;
-    pointer-events: none;
-    background-image: repeating-linear-gradient(to bottom, var(--color-line) 0 5px, transparent 5px 10px);
-  }
-  .frame::before {
-    left: 0;
-  }
-  .frame::after {
-    right: 0;
+/* One page column, used by every section */
+@utility wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (width >= 48rem) {
+    padding-inline: 40px;
   }
 }
 

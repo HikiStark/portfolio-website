@@ -26,8 +26,8 @@ export default function PrivacyPage() {
         <h2>2. Hosting</h2>
         <p>
           This website is hosted by Vercel Inc. (USA). When you visit, Vercel processes the technical data needed to
-          deliver the site — IP address, date and time of the request, the page requested, referrer, and browser and
-          device information — in server logs. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in delivering a
+          deliver the site (IP address, date and time of the request, the page requested, referrer, and browser and
+          device information) in server logs. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in delivering a
           secure, working website). Vercel acts as a processor; transfers to the USA rely on the EU–US Data Privacy
           Framework and/or the EU Standard Contractual Clauses.
         </p>
@@ -59,7 +59,7 @@ export default function PrivacyPage() {
           The provider is OpenAI (OpenAI Ireland Ltd.); processing may also take place in the USA. According to
           OpenAI, data sent through its API is not used to train models by default and is retained for up to 30
           days for abuse monitoring. Please don&rsquo;t share sensitive personal information in the chat. Legal basis:
-          Art. 6(1)(a) GDPR — you choose to use the assistant, and for voice you explicitly grant microphone access.
+          Art. 6(1)(a) GDPR. You choose to use the assistant, and for voice you explicitly grant microphone access.
           See{" "}
           <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noopener noreferrer">
             OpenAI&rsquo;s privacy policy

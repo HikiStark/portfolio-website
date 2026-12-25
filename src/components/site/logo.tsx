@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-// 5×5 pixel "H" — the same glyph as the favicon.
+// 5×5 pixel "H", the same glyph as the favicon.
 const H_PIXELS = [
   [1, 0, 0, 0, 1],
   [1, 0, 0, 0, 1],
@@ -24,9 +24,9 @@ export function PixelMark({ className }: { className?: string }) {
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" aria-label="Hiki — home" className={cn("flex items-center gap-2.5", className)}>
-      <PixelMark />
-      <span className="text-[26px] leading-none font-medium tracking-[-0.05em] text-ink">hiki</span>
+    <Link href="/" aria-label="Hikmat Imanov, home" className={cn("flex items-center gap-2.5", className)}>
+      <PixelMark className="size-5" />
+      <span className="font-heading text-[18px] font-semibold tracking-[-0.02em] text-ink">Hikmat Imanov</span>
     </Link>
   );
 }

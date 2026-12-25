@@ -1,38 +1,29 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { PersistentChat } from "@/components/shared/persistent-chat";
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const body = Instrument_Sans({
+  variable: "--font-body",
+  subsets: ["latin", "latin-ext"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const display = Bricolage_Grotesque({
+  variable: "--font-display",
+  subsets: ["latin", "latin-ext"],
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.hikistark.com"),
   title: {
-    default: "Hikmat Imanov — AI & Software Engineer",
-    template: "%s — Hikmat Imanov",
+    default: "Hikmat Imanov, Applied AI engineer in Munich",
+    template: "%s | Hikmat Imanov",
   },
   description:
-    "Portfolio of Hikmat Imanov — AI & Software Engineer with a robotics background, based in Munich.",
-  keywords: [
-    "Hikmat Imanov",
-    "AI Engineer",
-    "Software Engineer",
-    "Robotics",
-    "Notiva",
-    "Multroid Robotics",
-    "Munich",
-    "Portfolio",
-  ],
+    "Hikmat (Hiki) Imanov builds AI agents end to end. See experience, projects and current work.",
 };
 
 export default function RootLayout({
@@ -41,17 +32,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-    >
-      <body className="min-h-dvh bg-hatch px-3 lg:px-4">
-        <div className="frame relative flex min-h-dvh flex-col bg-canvas">
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </div>
+    <html lang="en" data-scroll-behavior="smooth" className={`${body.variable} ${display.variable} antialiased`}>
+      <body className="flex min-h-dvh flex-col bg-canvas">
+        <Navbar />
+        <main className="flex-1">{children}</main>
+        <Footer />
         <PersistentChat />
         <Analytics />
       </body>

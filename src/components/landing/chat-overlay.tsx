@@ -229,14 +229,14 @@ export function ChatOverlay() {
     voiceStatus === "connecting"
       ? "Connecting…"
       : voiceStatus === "listening"
-        ? "Listening — speak now"
+        ? "Listening, speak now"
         : voiceStatus === "speaking"
           ? "Hiki is speaking"
           : null;
 
   if (isMinimized) {
     return (
-      <div className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 sm:bottom-6">
+      <div className="fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6">
         <button
           type="button"
           onClick={() => setIsMinimized(false)}
@@ -245,12 +245,14 @@ export function ChatOverlay() {
           {voiceStatus !== "idle" ? (
             <>
               <span className="size-2.5 animate-pulse bg-brand" />
-              Hiki is live — {voiceStatus === "speaking" ? "speaking" : "listening"}
+              Hiki is live, {voiceStatus === "speaking" ? "speaking" : "listening"}
             </>
           ) : (
             <>
               <PixelMark className="size-4 text-white" />
-              Ask Hiki anything
+              <span>
+                Ask Hiki<span className="hidden sm:inline"> anything</span>
+              </span>
               <MicrophoneIcon className="size-4 stroke-2 text-white/60" />
             </>
           )}

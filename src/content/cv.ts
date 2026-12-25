@@ -1,10 +1,13 @@
-// Single source of truth for site copy and the AI assistant's knowledge.
-// Mirrors public/CV-Hikmat-Imanov.pdf — update both together.
+// Single source of truth for site copy, detail pages and the AI assistant's knowledge.
+// Facts come from the "Hiki Experience (master file)" doc and the current CV.
+// Do not add claims that are not in those two sources.
 
 export const profile = {
   name: "Hikmat Imanov",
   nickname: "Hiki",
-  headline: "AI & Software Engineer with a robotics background",
+  headline: "Applied AI and full-stack engineer",
+  intro:
+    "I build AI agents end to end: the interviews, the prototype, the backend and the checks that keep them honest. My background is in electrical engineering and robotics.",
   location: "Munich, Germany",
   email: "hikmat.imanov@notiva.de",
   phone: "+49 152 22912285",
@@ -16,210 +19,431 @@ export const profile = {
   cvPath: "/CV-Hikmat-Imanov.pdf",
 };
 
-export type Role = {
-  company: string;
-  role: string;
-  type?: string;
-  location: string;
-  period: string;
-  current?: boolean;
-  bullets: string[];
-};
+export const highlights = [
+  { value: "~300", label: "people at the company whose whole backend I built" },
+  { value: "7-axis", label: "robotic arm I designed, built and ran AI on" },
+  { value: "770+", label: "test files behind Notiva, my AI finance agent" },
+];
 
-export const experience: Role[] = [
+export const now = [
   {
-    company: "Spectrum Elektrotechnik GmbH",
-    role: "Engineering & Sales",
-    type: "Part-time",
-    location: "Munich, Germany",
-    period: "Aug 2026 – Present",
-    current: true,
-    bullets: [
-      "Engineering (Entwicklung): built mechanical and electronic tools that speed up manufacturing and cut the error rate while holding the same quality standard.",
-      "Sales: talk with customers, understand their needs and problems, match them to the right products and prepare quotes.",
-    ],
+    title: "Building Notiva",
+    text: "An AI finance agent for freelancers in Germany. It is in pre-launch and being tested with users.",
+    href: "/projects/notiva",
+    linkLabel: "How Notiva works",
   },
   {
-    company: "Freelance",
-    role: "AI Consultant",
-    location: "Munich, Germany",
-    period: "Feb 2026 – Aug 2026",
-    bullets: [
-      "Guided finance and fintech companies across the DACH region through their AI transformation.",
-      "Worked embedded in their teams and shipped the solutions myself instead of only advising.",
-    ],
+    title: "Improving how I build with agents",
+    text: "A coding setup that remembers its mistakes, and an orchestrator that plans work and waits for my approval.",
+    href: "/projects/agentic-engineering",
+    linkLabel: "See the setup",
   },
   {
-    company: "Algoritma",
-    role: "AI Software Engineer, Full Stack",
-    type: "Remote",
-    location: "Baku, Azerbaijan",
-    period: "Jun 2025 – Jul 2026",
-    bullets: [
-      "Embedded with InvestAZ to build internal financial systems end to end, from trading operations tooling to reporting.",
-      "Improved platform performance by 12% and cut manual back-office work through AI-assisted automation.",
-      "Owned the full stack: frontend, backend, data pipelines and LLM integration.",
-    ],
-  },
-  {
-    company: "Soluware",
-    role: "Working Student, Software Development",
-    location: "Ravensburg, Germany",
-    period: "Oct 2022 – Jun 2023",
-    bullets: [
-      "Built internal tools that automated testing and reporting of products for customer companies.",
-      "Built database-driven dashboards showing the results of the tests.",
-    ],
-  },
-  {
-    company: "Ravensburg-Weingarten University",
-    role: "Software Developer & Engineer, Working Student",
-    location: "Weingarten, Germany",
-    period: "Jan 2019 – Aug 2021",
-    bullets: [
-      "Built an autonomous racing RC vehicle end to end: CAD, 3D printing, sensors and control logic.",
-      "Gave it visual understanding of the road with PyTorch computer vision.",
-    ],
-  },
-  {
-    company: "Rover To Mars (RWU)",
-    role: "Robotics Engineering Internship",
-    location: "Weingarten, Germany",
-    period: "Feb 2019 – Aug 2020",
-    bullets: [
-      "CAD-modelled a rover robotic arm, 3D-printed prototypes and iterated the design through testing to hit the defined targets.",
-    ],
+    title: "Open to new roles",
+    text: "AI engineering and forward deployed roles, in Munich or remote.",
+    href: "#contact",
+    linkLabel: "Get in touch",
   },
 ];
 
-export type Project = {
-  slug: string;
-  title: string;
-  role: string;
-  period: string;
-  summary: string;
-  details: string[];
-  tags: string[];
-  scene: "notiva" | "robotics" | "lab";
-  url?: string;
-  urlLabel?: string;
+export type Section = {
+  heading: string;
+  text?: string[];
+  points?: string[];
+  /** A left-to-right process, drawn as numbered steps. */
+  steps?: { title: string; text?: string }[];
 };
 
-export const projects: Project[] = [
+export type Entry = {
+  slug: string;
+  kind: "experience" | "projects";
+  /** Company or project name. */
+  name: string;
+  role: string;
+  /** "YYYY-MM"; end null means ongoing. No start when the date is not known. */
+  start?: string;
+  end: string | null;
+  place: string;
+  status?: string;
+  /** One line for lists. */
+  tagline: string;
+  /** The first paragraph of the detail page. */
+  summary: string;
+  facts: { value: string; label: string }[];
+  sections: Section[];
+  stack: string[];
+  link?: { label: string; href: string };
+};
+
+export const experience: Entry[] = [
+  {
+    slug: "spectrum",
+    kind: "experience",
+    name: "Spectrum Elektrotechnik",
+    role: "Engineering & Sales, working student",
+    start: "2026-08",
+    end: "2026-11",
+    place: "Munich",
+    tagline: "Manufacturing tools, customer quotes and an AI CRM prototype.",
+    summary:
+      "I started on the manufacturing line to learn how the products are built, then automated part of that work, then moved to Engineering & Sales to work directly with customers.",
+    facts: [
+      { value: "80%", label: "lower error rate with the manufacturing tools, at the same quality" },
+      { value: "3", label: "stages: production line, automation, sales engineering" },
+    ],
+    sections: [
+      {
+        heading: "How the role grew",
+        steps: [
+          { title: "Production line", text: "Learned how the products are built." },
+          { title: "Automation", text: "Built mechanical and electronic tools and proved the potential with a prototype." },
+          { title: "Engineering & Sales", text: "Turned customer requests into solutions, product changes and quotes." },
+        ],
+      },
+      {
+        heading: "What I did",
+        points: [
+          "Built tools that speed up manufacturing and cut the error rate.",
+          "Talked with customers about their requests and prepared quotes.",
+          "Prepared presentations and documentation so the CEO, head engineer and manager could decide based on data.",
+        ],
+      },
+      {
+        heading: "AI CRM prototype, on my own initiative",
+        text: ["A prototype that takes the repetitive document work out of quoting. A person stays in control of what gets sent."],
+        steps: [
+          { title: "Email arrives" },
+          { title: "Quote is drafted" },
+          { title: "A human approves" },
+          { title: "Logged and sent" },
+        ],
+      },
+    ],
+    stack: ["Mechanical design", "Electronics", "Automation", "LLM integration"],
+  },
+  {
+    slug: "algoritma-investaz",
+    kind: "experience",
+    name: "Algoritma, for InvestAZ",
+    role: "Applied AI Engineer, forward deployed",
+    start: "2025-02",
+    end: "2026-07",
+    place: "Remote, with onsite work in Baku and Istanbul",
+    tagline: "Built the whole backend and the AI agents for a financial company of about 300 people.",
+    summary:
+      "I was embedded with InvestAZ, a financial company of about 300 people. I built their whole backend, mainly in Python, and took AI systems from first prototype to production.",
+    facts: [
+      { value: "~300", label: "people at the company" },
+      { value: "60 to 90", label: "invoices a week handled by the matching agent" },
+      { value: "+32%", label: "platform performance" },
+      { value: "C-level", label: "presented directly to the CEO, CFO and COO" },
+    ],
+    sections: [
+      {
+        heading: "How I worked with the client",
+        steps: [
+          { title: "Listen", text: "Interviewed executives and teams about their problems." },
+          { title: "Prototype", text: "Built a quick interface with example data." },
+          { title: "Build", text: "Built the real system after approval." },
+          { title: "Improve", text: "Kept refining it in use." },
+        ],
+      },
+      {
+        heading: "Company-wide reporting and analytics",
+        text: [
+          "Customer problems were hard to see and the company had no analytics. I built a reporting system for executives, sales and engineering, with FastAPI, Postgres, OCR workflows and LLMs.",
+          "The CEO said the weekly report made it clearer what action to take.",
+        ],
+      },
+      {
+        heading: "Back-office agents",
+        points: [
+          "An agent that matches invoices to purchase orders, built with LangChain.",
+          "Contract review agents, running on an orchestrator I wrote.",
+        ],
+      },
+      {
+        heading: "How the agents stay reliable",
+        points: [
+          "A fixed workflow around every LLM step, with retries and idempotency.",
+          "An approval queue, and a handover to a person when confidence is low.",
+          "First measured against the results of the employees who did the work.",
+          "A \u201cfix the output\u201d button during test runs. The corrections became evaluation data and new safeguards.",
+          "Started on OpenAI models, compared providers on real output, and ended on Claude.",
+        ],
+      },
+      {
+        heading: "Built in from the start",
+        points: [
+          "Every action is recorded in tagged event logs that developers can filter.",
+          "Multi-tenant: people only see their own data or data shared with them.",
+        ],
+      },
+    ],
+    stack: ["Python", "FastAPI", "PostgreSQL", "TypeScript", "Next.js", "React", "LangChain", "OCR", "Claude", "OpenAI"],
+  },
+  {
+    slug: "soluware",
+    kind: "experience",
+    name: "Soluware",
+    role: "Working student, software development",
+    start: "2022-10",
+    end: "2023-06",
+    place: "Ravensburg",
+    tagline: "Test automation and dashboards for customer products.",
+    summary: "I built internal tools that automated the testing and reporting of products for customer companies.",
+    facts: [],
+    sections: [
+      {
+        heading: "What I did",
+        points: [
+          "Automated product testing and the reporting around it.",
+          "Built database-driven dashboards that show the test results.",
+        ],
+      },
+    ],
+    stack: ["Test automation", "Databases", "Dashboards"],
+  },
+  {
+    slug: "rwu",
+    kind: "experience",
+    name: "Ravensburg-Weingarten University",
+    role: "Software developer and engineer, working student",
+    start: "2019-01",
+    end: "2025-08",
+    place: "Weingarten",
+    tagline: "An autonomous racing RC car with computer vision.",
+    summary: "Alongside my degree I built an autonomous racing RC vehicle end to end.",
+    facts: [],
+    sections: [
+      {
+        heading: "Autonomous racing RC vehicle",
+        steps: [
+          { title: "Design", text: "CAD and 3D printed parts." },
+          { title: "Electronics", text: "Sensors and control logic." },
+          { title: "Vision", text: "PyTorch computer vision to understand the road." },
+        ],
+      },
+    ],
+    stack: ["PyTorch", "Computer vision", "CAD", "3D printing", "Sensors"],
+  },
+  {
+    slug: "rover-to-mars",
+    kind: "experience",
+    name: "Rover To Mars",
+    role: "Robotics engineering intern",
+    start: "2019-02",
+    end: "2020-08",
+    place: "Weingarten",
+    tagline: "A robotic arm for a rover, from CAD to tested prototypes.",
+    summary: "I designed the robotic arm of a rover in the university's Rover To Mars team.",
+    facts: [],
+    sections: [
+      {
+        heading: "What I did",
+        steps: [
+          { title: "Model", text: "Designed the arm in CAD." },
+          { title: "Print", text: "3D printed prototypes." },
+          { title: "Test", text: "Iterated until it hit the defined targets." },
+        ],
+      },
+    ],
+    stack: ["CAD", "3D printing", "Testing"],
+  },
+];
+
+export const projects: Entry[] = [
   {
     slug: "notiva",
-    title: "Notiva",
-    role: "Software Engineer, AI Engineer, System Architect",
-    period: "2025 – 2026",
+    kind: "projects",
+    name: "Notiva",
+    role: "Founding Engineer, AI Agent Engineer & System Architect",
+    start: "2025-01",
+    end: null,
+    place: "Own project, built solo",
+    status: "Pre-launch, testing with users",
+    tagline: "An AI finance agent for freelancers that only states numbers it can prove.",
     summary:
-      "An AI-native personal finance OS: an agent reads emails, bank data and documents to cancel unnecessary spending, switch providers, file taxes and report fraud.",
-    details: ["Built the agentic AI workflows, OCR systems, memory layer and tax intelligence."],
-    tags: ["Agentic AI", "OCR", "Memory layer", "Tax intelligence", "LLM integration"],
-    scene: "notiva",
-    url: "https://notiva.de",
-    urlLabel: "notiva.de",
+      "Notiva is an AI finance agent for freelancers and self-employed people in Germany. It reads bank data, Gmail and documents, and its agent Novi answers questions about money and tax.",
+    facts: [
+      { value: "Solo", label: "product, architecture and code" },
+      { value: "770+", label: "test files" },
+      { value: "~70", label: "legal decision records" },
+    ],
+    sections: [
+      {
+        heading: "How it works",
+        steps: [
+          { title: "Connect", text: "Bank accounts through finAPI (PSD2), Gmail read only, documents." },
+          { title: "Extract", text: "An OCR and document pipeline turns them into data." },
+          { title: "Calculate", text: "A versioned tax rules engine produces the numbers, not the model." },
+          { title: "Answer", text: "Novi uses its own tools to explain the result." },
+        ],
+      },
+      {
+        heading: "The rule the agent follows",
+        points: [
+          "It only uses data that was calculated and proven by extraction and legal rules.",
+          "When there is no proven rule, it shows the numbers involved.",
+          "For legal questions it links the official law with a short summary and gives no recommendation.",
+        ],
+      },
+      {
+        heading: "Security and privacy design",
+        points: [
+          "Row-level security in Postgres.",
+          "A separate AES-256-GCM encryption key for every workspace.",
+          "An audit log of actions.",
+        ],
+      },
+      {
+        heading: "How I test it",
+        points: [
+          "Replayed agent runs check that the right tool is used to reach the right answer.",
+          "Golden datasets and a mutation testing gate.",
+          "Security tests where my own agent swarms try to break into the system.",
+        ],
+      },
+    ],
+    stack: ["TypeScript", "Node.js", "Fastify", "PostgreSQL", "pgvector", "Supabase", "BullMQ", "OpenAI API", "Claude API"],
+    link: { label: "notiva.de", href: "https://notiva.de" },
+  },
+  {
+    slug: "agentic-engineering",
+    kind: "projects",
+    name: "My agentic engineering setup",
+    role: "Tooling I build and use every day",
+    end: null,
+    place: "Own project",
+    status: "In daily use",
+    tagline: "A self-learning coding harness and an orchestrator that waits for my approval.",
+    summary:
+      "I use Claude Code and Codex every day. Around them I built a setup that makes agents remember, check themselves and ask before they start.",
+    facts: [],
+    sections: [
+      {
+        heading: "The orchestrator",
+        steps: [
+          { title: "Read", text: "Reads the issues on my Linear board." },
+          { title: "Plan", text: "Splits the work into sub-sessions and shows the whole plan." },
+          { title: "Approve", text: "Nothing starts until I accept." },
+          { title: "Learn", text: "Checks the results and remembers lessons for next time." },
+        ],
+      },
+      {
+        heading: "Around it",
+        points: [
+          "Self-learning harness: the agent records past mistakes and learns from them in later sessions.",
+          "Legal-aware workflow: for law, tax, GDPR or the EU AI Act, agents look up trusted sources first.",
+          "Test gates: on core parts of Notiva, several kinds of tests must pass before an agent moves on.",
+          "Goals first: I define what success looks like before anything is built.",
+          "My own stack and prototyping tools, reused to move fast.",
+        ],
+      },
+    ],
+    stack: ["Claude Code", "Codex", "Linear", "OpenAI API", "Anthropic API"],
   },
   {
     slug: "multroid-robotics",
-    title: "Multroid Robotics",
-    role: "AI VLM Engineer, Robotics & Mechanical Engineer",
-    period: "2020 – 2024",
-    summary: "An industrial-grade robotic arm and a modular AI manufacturing system.",
-    details: [
-      "Designed the mechanics in CAD, validated them in a simulator I built myself, and detailed the models for CNC-machined production.",
-      "Built an AI hub with Physical AI integrated — years before the LLM hype — letting robots diagnose and resolve their own faults, with a small VLM describing detected problems in natural language.",
-    ],
-    tags: ["Physical AI", "VLM", "CAD", "Simulation", "CNC production"],
-    scene: "robotics",
-  },
-  {
-    slug: "independent-projects",
-    title: "Independent Projects",
-    role: "Systems & Software Experiments",
-    period: "2018 – 2026",
+    kind: "projects",
+    name: "Multroid Robotics",
+    role: "Physical AI & VLM Engineer, Robotics & Mechanical Engineer",
+    start: "2020-01",
+    end: "2024-12",
+    place: "Own project, built solo",
+    tagline: "A 7-axis robotic arm that finds its own faults and fixes them.",
     summary:
-      "Experimental systems across robotics, web, embedded and AI — deliberately never commercialised.",
-    details: [],
-    tags: ["Robotics", "Web", "Embedded", "AI"],
-    scene: "lab",
-    url: "https://github.com/HikiStark",
-    urlLabel: "GitHub",
+      "I built an industrial-grade robotic arm and the Physical AI layer on top of it, so a manufacturing robot can understand a problem and solve it.",
+    facts: [
+      { value: "7", label: "degrees of freedom" },
+      { value: "2 kg", label: "payload" },
+      { value: "1 mm", label: "repeatability" },
+      { value: "8 / 11", label: "gearbox versions / robot versions" },
+    ],
+    sections: [
+      {
+        heading: "The AI loop, running on the real arm",
+        steps: [
+          { title: "Detect", text: "A problem is identified." },
+          { title: "Understand", text: "A vision language model proposes a solution." },
+          { title: "Plan motion", text: "The solution becomes inverse kinematics." },
+          { title: "Execute", text: "It is translated into controller code and run." },
+        ],
+      },
+      {
+        heading: "Hardware",
+        points: [
+          "Designed my own strain wave gearbox in Fusion 360, then redesigned and remade it.",
+          "Designed the parts and had them CNC machined by a manufacturer I sourced.",
+          "Designed my own motor controllers.",
+          "Assembled the arm from CNC machined metal, 3D printed parts and my gearboxes.",
+        ],
+      },
+      {
+        heading: "Perception and robot learning",
+        points: [
+          "Trained YOLO v11 on about 240 images I labeled myself.",
+          "Simulated faults and solutions in NVIDIA Isaac Sim and used simulator images for training.",
+          "Worked with vision-language-action models and reinforcement learning policies.",
+          "Ran the vision language model on my own NVIDIA GPU PC.",
+        ],
+      },
+    ],
+    stack: ["NVIDIA Isaac Sim", "ROS 2", "C++", "Python", "PyTorch", "YOLO", "Jetson Nano", "EtherCAT", "Fusion 360"],
   },
 ];
 
-export type Build = {
-  slug: string;
-  title: string;
-  org: string;
-  period: string;
-  text: string;
-  tags: string[];
-};
+export const entries: Entry[] = [...experience, ...projects];
 
-// Notable builds from the roles above, shown on the portfolio page.
-export const builds: Build[] = [
-  {
-    slug: "investaz",
-    title: "Internal financial systems for InvestAZ",
-    org: "Algoritma",
-    period: "2025 – 2026",
-    text: "Built end to end, from trading operations tooling to reporting. Improved platform performance by 12% and cut manual back-office work through AI-assisted automation.",
-    tags: ["Full stack", "Data pipelines", "LLM integration"],
-  },
-  {
-    slug: "manufacturing-tools",
-    title: "Manufacturing tools",
-    org: "Spectrum Elektrotechnik",
-    period: "2026 – Present",
-    text: "Mechanical and electronic tools that speed up manufacturing and cut the error rate while holding the same quality standard.",
-    tags: ["Mechanical", "Electronics", "Manufacturing"],
-  },
-  {
-    slug: "rc-racer",
-    title: "Autonomous racing RC vehicle",
-    org: "Ravensburg-Weingarten University",
-    period: "2019 – 2021",
-    text: "Built end to end — CAD, 3D printing, sensors and control logic — then gave it visual understanding of the road with PyTorch computer vision.",
-    tags: ["PyTorch", "Computer vision", "CAD", "3D printing"],
-  },
-  {
-    slug: "rover-arm",
-    title: "Rover robotic arm",
-    org: "Rover To Mars (RWU)",
-    period: "2019 – 2020",
-    text: "CAD-modelled the arm, 3D-printed prototypes and iterated the design through testing to hit the defined targets.",
-    tags: ["CAD", "3D printing", "Testing"],
-  },
-];
+export function entryHref(entry: Entry) {
+  return `/${entry.kind}/${entry.slug}`;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function month(value: string) {
+  const [year, m] = value.split("-");
+  return `${MONTHS[Number(m) - 1]} ${year}`;
+}
+
+/** Projects are dated by year, roles by month. */
+export function period(entry: Entry) {
+  if (!entry.start) return "Ongoing";
+  const format = entry.kind === "projects" ? (v: string) => v.slice(0, 4) : month;
+  return `${format(entry.start)} to ${entry.end ? format(entry.end) : "now"}`;
+}
 
 export const education = {
-  school: "RWU – Ravensburg-Weingarten University",
+  school: "RWU, Ravensburg-Weingarten University",
   degree: "B.Eng. Electrical Engineering & Information Technology",
-  location: "Weingarten, Germany",
-  period: "Mar 2019 – Aug 2025",
-  thesis: "AI-based problem detection & automated solution generation",
+  period: "Mar 2019 to Aug 2025",
+  thesis: "AI-based problem detection and automated solution generation",
   grade: "1.7",
 };
 
 export const skills = [
   {
-    label: "Engineering",
-    items: ["Next.js", "React", "TypeScript & JavaScript", "Python", "C++", "PostgreSQL", "Swift/SwiftUI"],
+    label: "AI agents and LLMs",
+    items: ["Agentic workflows", "Agent orchestration", "LLM evals", "Claude API", "OpenAI API", "Local LLMs", "MCP", "LangChain", "OCR and document processing"],
   },
   {
-    label: "AI & Data",
-    items: ["LLM Integration", "AI Pipelines", "Document Processing", "Multi-Tenant SaaS", "MCP Integration"],
+    label: "Backend and web",
+    items: ["Python", "TypeScript", "Node.js", "FastAPI", "PostgreSQL", "Next.js", "React", "Multi-tenant SaaS"],
   },
   {
-    label: "DevOps & Tools",
-    items: ["CI/CD", "Git", "AWS", "Redis", "Sentry", "Claude API", "Supabase", "Stripe", "Figma", "NVIDIA Isaac Sim"],
+    label: "Robotics and hardware",
+    items: ["C++", "ROS 2", "NVIDIA Isaac Sim", "PyTorch", "Computer vision", "CAD", "Jetson Nano", "EtherCAT"],
+  },
+  {
+    label: "Cloud and delivery",
+    items: ["Google Cloud", "AWS", "CI/CD", "Git", "Sentry", "Linux"],
   },
 ];
 
 export const languages = [
-  { name: "English", level: "Native", cefr: "C2+", score: 5 },
-  { name: "Azerbaijani", level: "Native", cefr: "C2+", score: 5 },
-  { name: "Turkish", level: "Native", cefr: "C2+", score: 5 },
-  { name: "German", level: "Professional fluency", cefr: "C1", score: 4 },
-  { name: "Russian", level: "Basic", cefr: "A2", score: 2 },
+  { name: "English", level: "Native" },
+  { name: "Azerbaijani", level: "Native" },
+  { name: "Turkish", level: "Native" },
+  { name: "German", level: "C1" },
+  { name: "Russian", level: "A2" },
 ];
