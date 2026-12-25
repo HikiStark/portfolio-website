@@ -5,5 +5,5 @@ export const legal = {
   addressLines: ["[Street and house number]", "[Postcode] Munich", "Germany"],
   // VAT ID (USt-IdNr.) — only if you have one; leave null otherwise.
   vatId: null as string | null,
-  updated: "30 September 2026",
+  updated: "26 December 2026",
 };

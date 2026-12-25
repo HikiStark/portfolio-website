@@ -59,9 +59,9 @@ export function Footer() {
             </li>
           </ul>
           <p className="max-w-xl">
-            © {new Date().getFullYear()} {profile.name}. The assistant on this site answers as Hiki using OpenAI models and
-            can make mistakes. Please confirm anything important by email. Text and voice you send to it are processed by
-            OpenAI.
+            © {new Date().getFullYear()} {profile.name}. The assistant on this site answers as Hiki using AI and can
+            make mistakes. Please confirm anything important by email. Text you send to it is processed by Anthropic,
+            voice by OpenAI.
           </p>
         </div>
       </div>

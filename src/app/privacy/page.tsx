@@ -46,8 +46,8 @@ export default function PrivacyPage() {
         <h2>4. AI assistant (&ldquo;Ask Hiki&rdquo;)</h2>
         <p>
           <strong className="font-medium text-ink">Text chat.</strong> When you send a message, it and the earlier
-          messages of the same conversation are sent through this website&rsquo;s server to OpenAI, which generates
-          the reply. This website does not store your messages.
+          messages of the same conversation are sent through this website&rsquo;s server to Anthropic, whose
+          Claude model writes the reply. This website does not store your messages.
         </p>
         <p>
           <strong className="font-medium text-ink">Voice conversation.</strong> Only after you click the microphone
@@ -56,11 +56,19 @@ export default function PrivacyPage() {
           End, leave the site, or after five minutes.
         </p>
         <p>
-          The provider is OpenAI (OpenAI Ireland Ltd.); processing may also take place in the USA. According to
-          OpenAI, data sent through its API is not used to train models by default and is retained for up to 30
-          days for abuse monitoring. Please don&rsquo;t share sensitive personal information in the chat. Legal basis:
-          Art. 6(1)(a) GDPR. You choose to use the assistant, and for voice you explicitly grant microphone access.
-          See{" "}
+          Text chat is provided by Anthropic (Anthropic Ireland, Limited). According to Anthropic, it does not train
+          models on data sent through its API and deletes that data within 30 days, or keeps it longer where its usage
+          policy or the law requires it. Voice is provided by OpenAI (OpenAI Ireland Ltd.). According to OpenAI, data
+          sent through its API is not used to train models by default and is retained for up to 30 days for abuse
+          monitoring. With both providers, processing may also take place in the USA.
+        </p>
+        <p>
+          Please don&rsquo;t share sensitive personal information in the chat. Legal basis: Art. 6(1)(a) GDPR. You
+          choose to use the assistant, and for voice you explicitly grant microphone access. See{" "}
+          <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer">
+            Anthropic&rsquo;s privacy policy
+          </a>{" "}
+          and{" "}
           <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noopener noreferrer">
             OpenAI&rsquo;s privacy policy
           </a>
