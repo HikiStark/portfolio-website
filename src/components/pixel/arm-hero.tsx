@@ -1,6 +1,6 @@
 "use client";
 
-import { clamp, hash, heatColor, noise, PALETTE, streaks, word, type PixelColor } from "@/lib/pixels";
+import { clamp, hash, heatColor, noise, PALETTE, streaks, word, type HeatColor, type PixelColor } from "@/lib/pixels";
 import { fillCell, PixelCanvas, type Stage } from "./pixel-canvas";
 
 // A robot arm takes loose pixels out of the field and builds a name with them.
@@ -71,7 +71,7 @@ function scene({ cols, rows, cell, width }: { cols: number; rows: number; cell: 
   loosen();
 
   const drawField = ({ ctx, t }: Stage) => {
-    const batches: Record<PixelColor, number[]> = { k: [], b: [], s: [], o: [], y: [], w: [] };
+    const batches: Record<HeatColor, number[]> = { k: [], b: [], s: [], o: [], y: [] };
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
         const extra = heat[y * cols + x];
@@ -86,7 +86,7 @@ function scene({ cols, rows, cell, width }: { cols: number; rows: number; cell: 
         batches[heatColor(Math.max(warmth, extra), hash(x, y, 8))].push(x, y);
       }
     }
-    for (const c of Object.keys(batches) as PixelColor[]) {
+    for (const c of Object.keys(batches) as HeatColor[]) {
       ctx.fillStyle = PALETTE[c];
       const list = batches[c];
       for (let i = 0; i < list.length; i += 2) fillCell(ctx, list[i], list[i + 1], cell);

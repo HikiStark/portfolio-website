@@ -17,3 +17,27 @@ export function Sprite({ name, className }: { name: SpriteName; className?: stri
     </svg>
   );
 }
+
+const GLYPHS = {
+  close: ["##...##", "###.###", ".#####.", "..###..", ".#####.", "###.###", "##...##"],
+  send: ["...##...", "..####..", ".######.", "##.##.##", "#..##..#", "...##...", "...##...", "...##..."],
+  mic: ["...##...", "..####..", "..####..", "..####..", "#.####.#", "#..##..#", ".#....#.", "..####..", "...##..."],
+  stop: ["######", "######", "######", "######", "######", "######"],
+};
+
+/** One-colour interface symbol, takes the text colour. */
+export function Glyph({ name, className }: { name: keyof typeof GLYPHS; className?: string }) {
+  const rows = GLYPHS[name];
+  const size = Math.max(rows.length, rows[0].length);
+  return (
+    <svg
+      viewBox={`${(rows[0].length - size) / 2} ${(rows.length - size) / 2} ${size} ${size}`}
+      aria-hidden
+      shapeRendering="crispEdges"
+      fill="currentColor"
+      className={cn("size-5 shrink-0", className)}
+    >
+      {rows.flatMap((row, y) => [...row].map((c, x) => c === "#" && <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} />))}
+    </svg>
+  );
+}

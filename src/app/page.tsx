@@ -12,6 +12,7 @@ import {
   profile,
   projects,
   skills,
+  type Section,
 } from "@/content/cv";
 import { ArmHero } from "@/components/pixel/arm-hero";
 import { PixelCover } from "@/components/pixel/pixel-cover";
@@ -24,11 +25,11 @@ import { Timeline } from "@/components/work/timeline";
 const STATEMENT =
   "I'm Hiki. I sit down with the people who do the work, build a quick prototype, then ship the system that takes the work off their hands.";
 
-const METHOD = [
-  { title: "Listen", text: "Interview the people who do the work, from the team to the CEO." },
-  { title: "Prototype", text: "Show a quick interface with example data before anything big gets built." },
-  { title: "Build", text: "Ship the real system once it is approved, with tests and a human in control." },
-  { title: "Improve", text: "Turn every correction into evaluation data and new safeguards." },
+const METHOD: NonNullable<Section["steps"]> = [
+  { title: "Listen", scene: "listen", text: "Interview the people who do the work, from the team to the CEO." },
+  { title: "Prototype", scene: "prototype", text: "Show a quick interface with example data before anything big gets built." },
+  { title: "Build", scene: "build", text: "Ship the real system once it is approved, with tests and a human in control." },
+  { title: "Improve", scene: "improve", text: "Turn every correction into evaluation data and new safeguards." },
 ];
 
 export default function Home() {
@@ -226,7 +227,7 @@ export default function Home() {
                   ))}
                 </dd>
               </div>
-              <div className="grid gap-3 border-b border-line py-5 md:grid-cols-[190px_1fr]" data-cursor="cap">
+              <div className="grid gap-3 border-b border-line py-5 md:grid-cols-[190px_1fr]" data-cursor="rwu">
                 <dt className="text-[16px] font-medium text-ink">Education</dt>
                 <dd className="text-[16px] leading-relaxed text-body">
                   <span className="text-ink">{education.degree}</span>

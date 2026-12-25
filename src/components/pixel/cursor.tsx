@@ -4,13 +4,15 @@ import { useEffect, useRef } from "react";
 import { hash, isSprite, PALETTE, SPRITES, type PixelColor, type SpriteName } from "@/lib/pixels";
 
 // A small pixel companion next to the pointer. It rebuilds itself into a symbol
-// of whatever is underneath: an invoice on InvestAZ, a coin on Notiva, an envelope
-// on an email link. Set `data-cursor` and `data-cursor-label` on any element;
+// of whatever is underneath: the logo of a company or project, an envelope on an
+// email link. Set `data-cursor` and `data-cursor-label` on any element;
 // `data-cursor="none"` shows the label only.
 // The real pointer stays visible, so nothing gets harder to hit or read.
 
 const SIZE = 240; // canvas, CSS pixels
 const CELL = 6;
+/** Logos have more pixels, so each one is smaller. */
+const cellOf = (name: SpriteName) => (SPRITES[name].h > 13 ? 4 : CELL);
 const REST = 2200; // ms without movement before it steps aside, so it never blocks reading
 const COUNT = Math.max(...Object.values(SPRITES).map((s) => s.pixels.length));
 
@@ -94,7 +96,7 @@ export function PixelCursor() {
       });
       label.textContent = next.label;
       label.style.opacity = next.label && !resting ? "1" : "0";
-      const room = next.hidden ? 0 : SPRITES[next.sprite].w * CELL + 8;
+      const room = next.hidden ? 0 : SPRITES[next.sprite].w * cellOf(next.sprite) + 8;
       // Flip to the left near the right edge of the window.
       label.style.transform = `translate(${pointer.x > window.innerWidth - 300 ? "calc(-100% - 8px)" : `${16 + room}px`}, 24px)`;
       wake();
@@ -112,6 +114,7 @@ export function PixelCursor() {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, SIZE, SIZE);
+      const cell = cellOf(look.sprite);
       let energy = Math.abs(dx) + Math.abs(dy);
       for (const bit of bits) {
         // Loose pixels trail behind when the hand moves fast.
@@ -130,7 +133,7 @@ export function PixelCursor() {
         if (bit.size < 0.4) continue;
         ctx.fillStyle = look.dark && bit.c === "k" ? PALETTE.w : PALETTE[bit.c];
         // 60 is where the sprite sits inside the canvas, leaving room for stray pixels.
-        ctx.fillRect(60 + Math.round(bit.x) * CELL, 60 + Math.round(bit.y) * CELL, CELL - 0.6, CELL - 0.6);
+        ctx.fillRect(60 + Math.round(bit.x) * cell, 60 + Math.round(bit.y) * cell, cell - 0.6, cell - 0.6);
       }
       frame = energy > 1.2 ? requestAnimationFrame(draw) : 0;
     };

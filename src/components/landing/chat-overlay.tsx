@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { ArrowUpIcon, MicrophoneIcon, SpeakerWaveIcon, StopIcon, XMarkIcon } from "@heroicons/react/24/outline";
-import { LogoMark } from "@/components/site/logo";
+import { HikiFace, type Mood } from "@/components/pixel/hiki-face";
+import { Glyph } from "@/components/pixel/sprite";
+import { profile } from "@/content/cv";
 import { cn } from "@/lib/utils";
 
 interface Message {
@@ -32,6 +33,8 @@ type ServerEvent = {
 };
 
 const VOICE_LIMIT_MS = 5 * 60 * 1000;
+const FAILED = `I can't answer right now. Email me instead: ${profile.email}`;
+const SUGGESTIONS = ["What are you building now?", "What did you do for InvestAZ?", "Are you open to new roles?"];
 const GREETING = "Greet the visitor in one short sentence as Hiki and ask what they would like to know.";
 
 export function ChatOverlay() {
@@ -39,8 +42,9 @@ export function ChatOverlay() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState<VoiceStatus>("idle");
-  const [isHovered, setIsHovered] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const sessionRef = useRef<VoiceSession | null>(null);
   // Bumped on every start/stop so a slow connect can tell it was cancelled.
@@ -52,10 +56,8 @@ export function ChatOverlay() {
     }
   }, [messages]);
 
-  const isActive = messages.length > 0 || voiceStatus !== "idle" || isLoading;
-
-  async function handleSend() {
-    const text = input.trim();
+  async function handleSend(question = input) {
+    const text = question.trim();
     if (!text || isLoading) return;
 
     const userMessage: Message = { role: "user", content: text };
@@ -91,8 +93,13 @@ export function ChatOverlay() {
           });
         }
       }
+      // The stream ends without text when the model provider fails.
+      if (!content.trim()) throw new Error("Empty answer");
     } catch {
-      setMessages((prev) => [...prev, { role: "assistant", content: "Something went wrong. Try again." }]);
+      setMessages((prev) => [
+        ...prev.filter((m) => m.role === "user" || m.content.trim()),
+        { role: "assistant", content: FAILED },
+      ]);
     } finally {
       setIsLoading(false);
     }
@@ -219,43 +226,67 @@ export function ChatOverlay() {
     else startConversation();
   }
 
+  function open() {
+    setIsOpen(true);
+    // On touch screens this would throw the keyboard over the page.
+    if (window.matchMedia("(pointer: fine)").matches) requestAnimationFrame(() => inputRef.current?.focus());
+  }
+
+  /** Closing always ends a call, so the microphone is never on behind a closed panel. */
+  function close() {
+    stopConversation();
+    setIsOpen(false);
+    requestAnimationFrame(() => launcherRef.current?.focus({ preventScroll: true }));
+  }
+
+  const onEscape = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key === "Escape") close();
+  });
+  useEffect(() => {
+    if (!isOpen) return;
+    const listener = (e: KeyboardEvent) => onEscape(e);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, [isOpen]);
+
   // Release the mic and close the WebRTC session if the bar unmounts mid-call.
   const onUnmount = useEffectEvent(() => {
     if (sessionRef.current) stopConversation();
   });
   useEffect(() => () => onUnmount(), []);
 
-  const voiceStatusText =
-    voiceStatus === "connecting"
-      ? "Connecting…"
-      : voiceStatus === "listening"
-        ? "Listening, speak now"
-        : voiceStatus === "speaking"
-          ? "Hiki is speaking"
-          : null;
+  const inCall = voiceStatus !== "idle";
+  const last = messages[messages.length - 1];
+  const answering = isLoading && last?.role === "assistant" && last.content !== "";
+  const mood: Mood =
+    voiceStatus === "speaking" || answering
+      ? "talking"
+      : isLoading || voiceStatus === "connecting"
+        ? "thinking"
+        : input
+          ? "reading"
+          : "idle";
+  const status = {
+    idle: isLoading ? (answering ? "Answering" : "Thinking") : "Answers by text or voice",
+    connecting: "Connecting",
+    listening: "Listening, speak now",
+    speaking: "Speaking",
+  }[voiceStatus];
 
-  if (isMinimized) {
+  if (!isOpen) {
     return (
-      <div className="fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6">
+      <div className="pixel-corners fixed right-3 bottom-3 z-40 bg-white p-[3px] sm:right-6 sm:bottom-6">
         <button
+          ref={launcherRef}
           type="button"
-          onClick={() => setIsMinimized(false)}
-          className="flex items-center gap-2.5 rounded-none bg-ink px-4 py-3 text-[15px] font-medium whitespace-nowrap text-white shadow-[0_0_0_3px_#fff] transition-transform hover:bg-brand"
+          onClick={open}
+          data-cursor="none"
+          className="pixel-corners group flex h-14 items-stretch bg-ink text-[15px] font-medium whitespace-nowrap text-white transition-colors hover:bg-brand focus-visible:bg-brand focus-visible:outline-none"
         >
-          {voiceStatus !== "idle" ? (
-            <>
-              <span className="size-2.5 animate-pulse bg-brand" />
-              Hiki is live, {voiceStatus === "speaking" ? "speaking" : "listening"}
-            </>
-          ) : (
-            <>
-              <LogoMark className="size-4 text-white" />
-              <span>
-                Ask Hiki<span className="hidden sm:inline"> anything</span>
-              </span>
-              <MicrophoneIcon className="size-4 stroke-2 text-white/60" />
-            </>
-          )}
+          <span className="flex w-14 items-end justify-center bg-brand transition-colors group-hover:bg-ink">
+            <HikiFace mood="idle" className="h-[51px] w-[48px]" />
+          </span>
+          <span className="flex items-center pr-5 pl-4">Ask Hiki</span>
         </button>
       </div>
     );
@@ -263,142 +294,133 @@ export function ChatOverlay() {
 
   return (
     <div
-      className="fixed bottom-0 left-1/2 z-40 flex w-full max-w-[640px] -translate-x-1/2 flex-col gap-2.5 px-3 pt-2 pb-4 sm:px-4 sm:pb-6"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      role="dialog"
+      aria-label="Ask Hiki"
+      data-cursor="none"
+      className="pixel-corners fixed right-3 bottom-3 left-3 z-40 bg-white p-[3px] animate-in duration-200 ease-[steps(5)] slide-in-from-bottom-16 sm:right-6 sm:bottom-6 sm:left-auto sm:w-[400px]"
     >
-      {/* Messages */}
-      {messages.length > 0 && (
-        <div className="overflow-hidden rounded-none border border-ink bg-surface">
-          <div className="flex items-center justify-between border-b border-rule py-2 pr-2 pl-4">
-            <span className="flex items-center gap-2 text-[12px] tracking-[0.04em] text-subtle uppercase">
-              <LogoMark className="size-3.5" /> Ask Hiki
-            </span>
+      <div className="pixel-corners bg-ink p-[3px]">
+        <div className="pixel-corners flex max-h-[min(620px,calc(100dvh-40px))] flex-col bg-white">
+          <div className="flex h-[76px] shrink-0 items-stretch bg-brand text-white">
+            <HikiFace mood={mood} progress={input.length / 44} className="ml-3 h-[68px] w-[64px] cursor-pointer self-end" />
+            <div className="flex min-w-0 flex-1 flex-col justify-center pl-3">
+              <p className="text-[19px] leading-tight tracking-[-0.02em]">Ask Hiki</p>
+              <p className="mt-0.5 flex items-center gap-2 text-[13.5px] text-white/85" aria-live="polite">
+                {inCall && <span className="size-2 shrink-0 animate-pulse bg-hot" />}
+                {status}
+              </p>
+            </div>
             <button
               type="button"
-              onClick={() => setIsMinimized(true)}
-              className="flex size-8 items-center justify-center rounded-none text-subtle transition-colors hover:bg-hover hover:text-ink"
-              aria-label="Minimize chat"
+              onClick={close}
+              aria-label="Close chat"
+              className="flex w-16 items-center justify-center transition-colors hover:bg-ink focus-visible:bg-ink focus-visible:outline-none"
             >
-              <XMarkIcon className="size-4 stroke-2" />
+              <Glyph name="close" className="size-[18px]" />
             </button>
           </div>
-          <div ref={scrollAreaRef} className="flex max-h-[300px] flex-col gap-2 overflow-y-auto p-4">
-            {messages.map((msg, i) => (
-              <div key={msg.id ?? i} className={cn("flex", msg.role === "user" ? "justify-end" : "justify-start")}>
-                <div
-                  className={cn(
-                    "max-w-[85%] rounded-[10px] px-3.5 py-2.5 text-[14.5px] leading-relaxed whitespace-pre-wrap",
-                    msg.role === "assistant" ? "rounded-bl-[3px] bg-canvas text-ink" : "rounded-br-[3px] bg-brand text-white",
-                  )}
-                >
-                  {msg.pending ? <span className="animate-pulse">…</span> : msg.content}
-                  {i === messages.length - 1 && msg.role === "assistant" && isLoading && (
-                    <span className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-brand align-middle" />
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
-      {/* Hint — on hover while idle */}
-      {!isActive && isHovered && (
-        <div className="rounded-none border border-ink bg-surface p-4 animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <p className="text-[14px] leading-relaxed text-body">
-            Hiki answers by text here or in a live voice conversation. Click the microphone to talk, or type your
-            question below.
-          </p>
-        </div>
-      )}
-
-      {/* Voice status */}
-      {voiceStatusText && (
-        <div className="flex items-center gap-3 rounded-none border border-ink bg-surface py-2 pr-2 pl-4">
-          <span
-            className={cn(
-              "size-2.5 shrink-0",
-              voiceStatus === "connecting" ? "animate-pulse bg-subtle" : "animate-pulse bg-brand",
-            )}
-          />
-          <p className="flex-1 text-[14px] text-ink">{voiceStatusText}</p>
-          <button
-            type="button"
-            onClick={stopConversation}
-            className="flex h-8 items-center gap-1.5 rounded-none px-2.5 text-[13px] font-medium text-body transition-colors hover:bg-hover hover:text-ink"
-          >
-            <StopIcon className="size-4 stroke-2" /> End
-          </button>
-        </div>
-      )}
-
-      {/* Input bar */}
-      <div className="flex w-full items-center gap-2">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSend();
-          }}
-          className="flex flex-1 items-center gap-2 rounded-none border border-ink bg-surface p-1.5 pl-4 transition-colors focus-within:border-brand/50"
-        >
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask Hiki anything…"
-            aria-label="Message Hiki"
-            disabled={voiceStatus !== "idle"}
-            className="h-9 min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-subtle focus:outline-none disabled:opacity-40"
-          />
-          <button
-            type="submit"
-            aria-label="Send"
-            disabled={isLoading || !input.trim() || voiceStatus !== "idle"}
-            className="flex size-9 shrink-0 items-center justify-center rounded-none bg-ink text-white transition-opacity disabled:opacity-30"
-          >
-            <ArrowUpIcon className="size-4 stroke-2" />
-          </button>
-        </form>
-
-        {/* Voice button */}
-        <div className="group relative shrink-0">
-          <button
-            type="button"
-            onClick={handleVoiceToggle}
-            disabled={isLoading}
-            aria-label={voiceStatus === "idle" ? "Start voice conversation" : "End voice conversation"}
-            className={cn(
-              "flex size-[50px] items-center justify-center rounded-none border transition-colors disabled:opacity-40",
-              voiceStatus === "idle" && "border-ink bg-surface text-brand hover:border-brand/50",
-              voiceStatus === "connecting" && "border-ink bg-surface text-subtle",
-              (voiceStatus === "listening" || voiceStatus === "speaking") && "border-brand bg-brand text-white",
-            )}
-          >
-            {voiceStatus === "speaking" ? (
-              <SpeakerWaveIcon className="size-6 animate-pulse" />
-            ) : voiceStatus === "connecting" ? (
-              <span className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          <div ref={scrollAreaRef} className="pixel-paper min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+            {messages.length === 0 ? (
+              <ul className="flex flex-col items-start gap-2">
+                {SUGGESTIONS.map((question) => (
+                  <li key={question}>
+                    <button
+                      type="button"
+                      onClick={() => handleSend(question)}
+                      disabled={inCall}
+                      className="pixel-corners bg-hover px-4 py-3 text-left text-[15px] leading-tight text-ink transition-colors hover:bg-ink hover:text-white focus-visible:bg-ink focus-visible:text-white focus-visible:outline-none disabled:opacity-50"
+                    >
+                      {question}
+                    </button>
+                  </li>
+                ))}
+              </ul>
             ) : (
-              <MicrophoneIcon className={cn("size-6", voiceStatus === "listening" && "animate-pulse")} />
-            )}
-          </button>
-
-          {/* CTA label — left of the mic on hover, hidden on mobile */}
-          {!isActive && isHovered && (
-            <div className="pointer-events-none absolute top-1/2 right-full mr-3 hidden -translate-y-1/2 animate-in fade-in slide-in-from-right-2 duration-200 sm:block">
-              <div className="flex items-center">
-                <span className="rounded-none bg-ink px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-white shadow-lg">
-                  Talk to Hiki live
-                </span>
-                <svg width="6" height="12" viewBox="0 0 6 12" className="text-ink">
-                  <path d="M6 6L0 0v12z" fill="currentColor" />
-                </svg>
+              <div role="log" className="flex flex-col gap-2.5">
+                {messages.map((msg, i) => (
+                  <p
+                    key={msg.id ?? i}
+                    className={cn(
+                      "pixel-corners max-w-[88%] px-4 py-2.5 text-[15px] leading-relaxed break-words whitespace-pre-wrap",
+                      msg.role === "assistant" ? "self-start bg-hover text-ink" : "self-end bg-brand text-white",
+                    )}
+                  >
+                    {msg.pending || !msg.content ? <Dots /> : msg.content}
+                  </p>
+                ))}
+                {isLoading && last?.role === "user" && (
+                  <p className="pixel-corners self-start bg-hover px-4 py-2.5 text-[15px] leading-relaxed text-ink">
+                    <Dots />
+                  </p>
+                )}
               </div>
-            </div>
-          )}
+            )}
+          </div>
+
+          {/* Every letter adds a pixel to the strip. */}
+          <div aria-hidden className="h-[7px] shrink-0 border-t-[3px] border-ink bg-ink">
+            <div
+              className="pixel-bar h-[7px] bg-hot transition-[width] duration-100 ease-[steps(2)]"
+              style={{ width: `${Math.min(input.length * 7, 394)}px` }}
+            />
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSend();
+            }}
+            className="flex h-[58px] shrink-0 items-stretch pt-[3px]"
+          >
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={inCall ? "On a call" : "Type a question"}
+              aria-label="Message Hiki"
+              disabled={inCall}
+              className="min-w-0 flex-1 bg-transparent pl-4 text-[16px] text-ink caret-signal placeholder:text-subtle focus:outline-none disabled:opacity-50"
+            />
+            <button
+              type="button"
+              onClick={handleVoiceToggle}
+              disabled={isLoading}
+              aria-label={inCall ? "End voice conversation" : "Start voice conversation"}
+              className={cn(
+                "flex w-[56px] items-center justify-center transition-colors focus-visible:outline-none disabled:opacity-40",
+                inCall
+                  ? "bg-signal text-ink hover:bg-ink hover:text-white focus-visible:bg-ink focus-visible:text-white"
+                  : "text-ink hover:bg-hover focus-visible:bg-hover",
+              )}
+            >
+              <Glyph name={inCall ? "stop" : "mic"} />
+            </button>
+            <button
+              type="submit"
+              aria-label="Send"
+              disabled={isLoading || !input.trim() || inCall}
+              className="flex w-[60px] items-center justify-center bg-brand text-white transition-colors hover:bg-ink focus-visible:bg-ink focus-visible:outline-none disabled:bg-hover disabled:text-subtle"
+            >
+              <Glyph name="send" />
+            </button>
+          </form>
         </div>
       </div>
     </div>
+  );
+}
+
+function Dots() {
+  return (
+    <span role="img" aria-label="Writing" className="inline-flex gap-1.5">
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          className="size-2 animate-bounce bg-current motion-reduce:animate-none"
+          style={{ animationDelay: `${i * 120}ms`, animationTimingFunction: "steps(3)" }}
+        />
+      ))}
+    </span>
   );
 }

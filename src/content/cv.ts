@@ -1,7 +1,9 @@
 // Single source of truth for site copy, detail pages and the AI assistant's knowledge.
 // Facts come from the "Hiki Experience (master file)" doc and the current CV.
-// Do not add claims that are not in those two sources.
+// Do not add claims that are not in those two sources. What InvestAZ and RWU are comes
+// from their official websites.
 
+import type { SceneName } from "@/components/pixel/work-scenes";
 import type { SpriteName } from "@/lib/pixels";
 
 export const profile = {
@@ -30,7 +32,7 @@ export const highlights = [
 export const now: { title: string; text: string; href: string; linkLabel: string; sprite: SpriteName }[] = [
   {
     title: "Building Notiva",
-    sprite: "euro",
+    sprite: "notiva",
     text: "An AI finance agent for freelancers in Germany. It is in pre-launch and being tested with users.",
     href: "/projects/notiva",
     linkLabel: "How Notiva works",
@@ -55,8 +57,8 @@ export type Section = {
   heading: string;
   text?: string[];
   points?: string[];
-  /** A left-to-right process, drawn as numbered steps. */
-  steps?: { title: string; text?: string }[];
+  /** A left-to-right process, drawn as numbered steps. A scene is a small looping animation of the step. */
+  steps?: { title: string; text?: string; scene?: SceneName }[];
 };
 
 export type Entry = {
@@ -131,7 +133,7 @@ export const experience: Entry[] = [
   },
   {
     slug: "algoritma-investaz",
-    sprite: "invoice",
+    sprite: "investaz",
     kind: "experience",
     name: "Algoritma, for InvestAZ",
     role: "Applied AI Engineer, forward deployed",
@@ -140,7 +142,7 @@ export const experience: Entry[] = [
     place: "Remote, with onsite work in Baku and Istanbul",
     tagline: "Built the whole backend and the AI agents for a financial company of about 300 people.",
     summary:
-      "I was embedded with InvestAZ, a financial company of about 300 people. I built their whole backend, mainly in Python, and took AI systems from first prototype to production.",
+      "I was embedded with InvestAZ, an online trading broker with about 300 people. I built their whole backend, mainly in Python, and took AI systems from first prototype to production.",
     facts: [
       { value: "~300", label: "people at the company" },
       { value: "60 to 90", label: "invoices a week handled by the matching agent" },
@@ -151,10 +153,10 @@ export const experience: Entry[] = [
       {
         heading: "How I worked with the client",
         steps: [
-          { title: "Listen", text: "Interviewed executives and teams about their problems." },
-          { title: "Prototype", text: "Built a quick interface with example data." },
-          { title: "Build", text: "Built the real system after approval." },
-          { title: "Improve", text: "Kept refining it in use." },
+          { title: "Listen", scene: "listen", text: "Interviewed executives and teams about their problems." },
+          { title: "Prototype", scene: "prototype", text: "Built a quick interface with example data." },
+          { title: "Build", scene: "build", text: "Built the real system after approval." },
+          { title: "Improve", scene: "improve", text: "Kept refining it in use." },
         ],
       },
       {
@@ -190,6 +192,7 @@ export const experience: Entry[] = [
       },
     ],
     stack: ["Python", "FastAPI", "PostgreSQL", "TypeScript", "Next.js", "React", "LangChain", "OCR", "Claude", "OpenAI"],
+    link: { label: "investaz.az", href: "https://www.investaz.az" },
   },
   {
     slug: "soluware",
@@ -216,7 +219,7 @@ export const experience: Entry[] = [
   },
   {
     slug: "rwu",
-    sprite: "car",
+    sprite: "rwu",
     kind: "experience",
     name: "Ravensburg-Weingarten University",
     role: "Software developer and engineer, working student",
@@ -224,7 +227,7 @@ export const experience: Entry[] = [
     end: "2025-08",
     place: "Weingarten",
     tagline: "An autonomous racing RC car with computer vision.",
-    summary: "Alongside my degree I built an autonomous racing RC vehicle end to end.",
+    summary: "RWU is a university of applied sciences near Lake Constance, with about 3,600 students. Alongside my degree there I built an autonomous racing RC vehicle end to end.",
     facts: [],
     sections: [
       {
@@ -237,6 +240,7 @@ export const experience: Entry[] = [
       },
     ],
     stack: ["PyTorch", "Computer vision", "CAD", "3D printing", "Sensors"],
+    link: { label: "rwu.de", href: "https://www.rwu.de" },
   },
   {
     slug: "rover-to-mars",
@@ -267,7 +271,7 @@ export const experience: Entry[] = [
 export const projects: Entry[] = [
   {
     slug: "notiva",
-    sprite: "euro",
+    sprite: "notiva",
     kind: "projects",
     name: "Notiva",
     role: "Founding Engineer, AI Agent Engineer & System Architect",
@@ -359,7 +363,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "multroid-robotics",
-    sprite: "arm",
+    sprite: "multroid",
     kind: "projects",
     name: "Multroid Robotics",
     role: "Physical AI & VLM Engineer, Robotics & Mechanical Engineer",

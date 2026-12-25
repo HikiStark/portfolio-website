@@ -1,3 +1,4 @@
+import { WorkScene } from "@/components/pixel/work-scenes";
 import type { Section } from "@/content/cv";
 import { hash, PALETTE, type PixelColor } from "@/lib/pixels";
 import { cn } from "@/lib/utils";
@@ -34,7 +35,13 @@ export function Steps({ steps }: { steps: NonNullable<Section["steps"]> }) {
     >
       {steps.map((step, i) => (
         <li key={step.title}>
-          <Order step={i} of={steps.length} />
+          {step.scene ? (
+            <div className="border border-ink bg-white p-3">
+              <WorkScene name={step.scene} className="block aspect-[34/22] w-full" />
+            </div>
+          ) : (
+            <Order step={i} of={steps.length} />
+          )}
           <p className="mt-4 text-[18px] leading-tight font-medium text-ink">
             {i + 1}. {step.title}
           </p>

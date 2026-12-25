@@ -4,15 +4,21 @@ import { useCallback } from "react";
 import { clamp, hash, heatColor, noise, PALETTE, SPRITES, streaks, type PixelColor, type SpriteName } from "@/lib/pixels";
 import { fillCell, PixelCanvas, type Stage } from "./pixel-canvas";
 
-const ROWS = 30;
-const cellFor = (_width: number, height: number) => height / ROWS;
+const SCALE = 2;
+/** Logos have more pixels than the small symbols, so their covers get a finer grid. */
+const cellFor = Object.fromEntries(
+  Object.entries(SPRITES).map(([name, s]) => {
+    const rows = Math.max(30, s.h * SCALE + 14);
+    return [name, (_width: number, height: number) => height / rows];
+  }),
+) as Record<SpriteName, (width: number, height: number) => number>;
 
 /** A pixel picture for one role or project: its symbol standing in a drifting field. */
 export function PixelCover({ name, seed = 1, className }: { name: SpriteName; seed?: number; className?: string }) {
   const scene = useCallback(
     ({ cols, rows, cell }: { cols: number; rows: number; cell: number }) => {
       const sprite = SPRITES[name];
-      const scale = 2;
+      const scale = SCALE;
       const left = Math.round((cols - sprite.w * scale) / 2);
       const top = Math.round((rows - sprite.h * scale) / 2);
       const solid = new Set<number>();
@@ -55,5 +61,5 @@ export function PixelCover({ name, seed = 1, className }: { name: SpriteName; se
     },
     [name, seed],
   );
-  return <PixelCanvas scene={scene} cell={cellFor} fps={20} className={className} />;
+  return <PixelCanvas scene={scene} cell={cellFor[name]} fps={20} className={className} />;
 }
