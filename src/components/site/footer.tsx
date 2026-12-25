@@ -60,8 +60,7 @@ export function Footer() {
           </ul>
           <p className="max-w-xl">
             © {new Date().getFullYear()} {profile.name}. The assistant on this site answers as Hiki using AI and can
-            make mistakes. Please confirm anything important by email. Text you send to it is processed by Anthropic,
-            voice by OpenAI.
+            make mistakes. Please confirm anything important by email. Text you send to it is processed by Anthropic.
           </p>
         </div>
       </div>
