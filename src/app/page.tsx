@@ -17,7 +17,7 @@ import { ArmHero } from "@/components/pixel/arm-hero";
 import { PixelCover } from "@/components/pixel/pixel-cover";
 import { Sprite } from "@/components/pixel/sprite";
 import { ButtonLink, SectionHeading, Tag } from "@/components/site/primitives";
-import { PixelMark } from "@/components/site/logo";
+import { LogoMark } from "@/components/site/logo";
 import { Steps } from "@/components/work/steps";
 import { Timeline } from "@/components/work/timeline";
 
@@ -49,7 +49,7 @@ export default function Home() {
               <span className="block md:[text-align-last:justify]">engineer based in Munich</span>
             </p>
             <div className="hidden items-start justify-between gap-6 md:flex">
-              <PixelMark className="mt-0.5 size-6 text-ink" />
+              <LogoMark className="mt-0.5 size-6 text-ink" />
               <p className="max-w-[250px] text-[14.5px] leading-snug text-body md:text-right">
                 From the first interview to the backend and the checks that keep agents honest.
               </p>

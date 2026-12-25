@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ArrowUpIcon, MicrophoneIcon, SpeakerWaveIcon, StopIcon, XMarkIcon } from "@heroicons/react/24/outline";
-import { PixelMark } from "@/components/site/logo";
+import { LogoMark } from "@/components/site/logo";
 import { cn } from "@/lib/utils";
 
 interface Message {
@@ -249,7 +249,7 @@ export function ChatOverlay() {
             </>
           ) : (
             <>
-              <PixelMark className="size-4 text-white" />
+              <LogoMark className="size-4 text-white" />
               <span>
                 Ask Hiki<span className="hidden sm:inline"> anything</span>
               </span>
@@ -272,7 +272,7 @@ export function ChatOverlay() {
         <div className="overflow-hidden rounded-none border border-ink bg-surface">
           <div className="flex items-center justify-between border-b border-rule py-2 pr-2 pl-4">
             <span className="flex items-center gap-2 text-[12px] tracking-[0.04em] text-subtle uppercase">
-              <PixelMark className="size-3.5" /> Ask Hiki
+              <LogoMark className="size-3.5" /> Ask Hiki
             </span>
             <button
               type="button"
