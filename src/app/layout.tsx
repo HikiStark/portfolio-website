@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Host_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { PersistentChat } from "@/components/shared/persistent-chat";
+import { Intro } from "@/components/site/intro";
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { PixelCursor } from "@/components/pixel/cursor";
@@ -30,6 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${body.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col bg-canvas">
+        <Intro />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

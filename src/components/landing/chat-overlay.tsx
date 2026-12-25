@@ -50,20 +50,34 @@ export function ChatOverlay() {
       const reader = res.body?.getReader();
       const decoder = new TextDecoder();
       let content = "";
+      let finished = !reader;
       setMessages((prev) => [...prev, { role: "assistant", content: "" }]);
+      const show = (text: string) =>
+        setMessages((prev) => [...prev.slice(0, -1), { role: "assistant", content: text }]);
 
-      if (reader) {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          content += decoder.decode(value, { stream: true });
-          setMessages((prev) => {
-            const updated = [...prev];
-            updated[updated.length - 1] = { role: "assistant", content };
-            return updated;
-          });
+      // The answer appears at the pace of quick speech, so the face has time to say it.
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const speak = async () => {
+        let shown = 0;
+        while (!finished || shown < content.length) {
+          await new Promise((next) => setTimeout(next, 30));
+          if (shown === content.length) continue;
+          shown = still ? content.length : Math.min(content.length, shown + 2 + Math.floor((content.length - shown) / 150));
+          show(content.slice(0, shown));
         }
-      }
+      };
+      const read = async () => {
+        try {
+          while (reader) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            content += decoder.decode(value, { stream: true });
+          }
+        } finally {
+          finished = true;
+        }
+      };
+      await Promise.all([read(), speak()]);
       // The stream ends without text when the model provider fails.
       if (!content.trim()) throw new Error("Empty answer");
     } catch {

@@ -15,6 +15,7 @@ import {
   type Section,
 } from "@/content/cv";
 import { ArmHero } from "@/components/pixel/arm-hero";
+import { NoviCameo } from "@/components/novi/novi-cameo";
 import { PixelCover } from "@/components/pixel/pixel-cover";
 import { Sprite } from "@/components/pixel/sprite";
 import { ButtonLink, SectionHeading, Tag } from "@/components/site/primitives";
@@ -129,8 +130,11 @@ export default function Home() {
               data-cursor-label="Read the full story"
               className={i === 0 ? "group md:col-span-2" : "group"}
             >
-              <div className="pixel-paper border border-rule transition-colors group-hover:border-ink">
+              <div className="pixel-paper relative overflow-hidden border border-rule transition-colors group-hover:border-ink">
                 <PixelCover name={p.sprite} seed={i + 2} className={i === 0 ? "block h-[240px] w-full md:h-[400px]" : "block h-[240px] w-full md:h-[300px]"} />
+                {p.slug === "notiva" && (
+                  <NoviCameo className="pointer-events-none absolute right-[-26px] bottom-0 h-[170px] w-[210px] md:right-[7%] md:h-[270px] md:w-[336px]" />
+                )}
               </div>
               <div className={i === 0 ? "mt-5 grid gap-x-8 gap-y-2 md:grid-cols-2" : "mt-5 grid gap-y-2"}>
                 <h3 className="text-[28px] leading-[1.05] tracking-[-0.03em] text-ink group-hover:text-brand md:text-[34px]">

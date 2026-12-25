@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import { entries, entryHref, period, type Entry, type Section } from "@/content/cv";
+import { NoviHeader } from "@/components/novi/novi-header";
+import { NoviSteps } from "@/components/novi/novi-steps";
 import { CollectPart } from "@/components/pixel/parts";
 import { PixelCover } from "@/components/pixel/pixel-cover";
 import { Sprite } from "@/components/pixel/sprite";
@@ -32,7 +34,7 @@ function SectionBody({ section }: { section: Section }) {
       </div>
       {section.steps && (
         <div className="mt-10">
-          <Steps steps={section.steps} />
+          {section.steps.some((s) => s.act) ? <NoviSteps steps={section.steps} /> : <Steps steps={section.steps} />}
         </div>
       )}
     </section>
@@ -42,6 +44,7 @@ function SectionBody({ section }: { section: Section }) {
 export function EntryPage({ entry }: { entry: Entry }) {
   const index = entries.findIndex((e) => e.slug === entry.slug);
   const next = entries[(index + 1) % entries.length];
+  const hasNovi = entry.slug === "notiva";
   const back = entry.kind === "experience" ? "All experience" : "All projects";
 
   return (
@@ -80,8 +83,16 @@ export function EntryPage({ entry }: { entry: Entry }) {
             )}
           </dl>
         </div>
-        <div className="pixel-paper border-y border-rule">
-          <PixelCover name={entry.sprite} seed={index + 2} className="block h-[240px] w-full md:h-[360px]" />
+        <div className="pixel-paper relative overflow-hidden border-y border-rule">
+          <PixelCover
+            name={entry.sprite}
+            seed={index + 2}
+            shift={hasNovi ? -0.36 : 0}
+            className="block h-[240px] w-full md:h-[360px]"
+          />
+          {hasNovi && (
+            <NoviHeader className="absolute bottom-0 left-[calc(50%+96px)] h-[190px] w-[230px] -translate-x-1/2 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-brand md:left-[calc(50%+150px)] md:h-[290px] md:w-[360px]" />
+          )}
         </div>
       </header>
 

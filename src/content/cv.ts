@@ -4,6 +4,7 @@
 // from their official websites.
 
 import type { SceneName } from "@/components/pixel/work-scenes";
+import type { NoviAct } from "@/lib/novi";
 import type { SpriteName } from "@/lib/pixels";
 
 export const profile = {
@@ -57,8 +58,8 @@ export type Section = {
   heading: string;
   text?: string[];
   points?: string[];
-  /** A left-to-right process, drawn as numbered steps. A scene is a small looping animation of the step. */
-  steps?: { title: string; text?: string; scene?: SceneName }[];
+  /** A left-to-right process, drawn as numbered steps. A scene is a small looping animation, an act is played by Novi. */
+  steps?: { title: string; text?: string; scene?: SceneName; act?: NoviAct }[];
 };
 
 export type Entry = {
@@ -291,10 +292,10 @@ export const projects: Entry[] = [
       {
         heading: "How it works",
         steps: [
-          { title: "Connect", text: "Bank accounts through finAPI (PSD2), Gmail read only, documents." },
-          { title: "Extract", text: "An OCR and document pipeline turns them into data." },
-          { title: "Calculate", text: "A versioned tax rules engine produces the numbers, not the model." },
-          { title: "Answer", text: "Novi uses its own tools to explain the result." },
+          { title: "Connect", act: "connect", text: "Bank accounts through finAPI (PSD2), Gmail read only, documents." },
+          { title: "Extract", act: "extract", text: "An OCR and document pipeline turns them into data." },
+          { title: "Calculate", act: "calculate", text: "A versioned tax rules engine produces the numbers, not the model." },
+          { title: "Answer", act: "answer", text: "Novi uses its own tools to explain the result." },
         ],
       },
       {

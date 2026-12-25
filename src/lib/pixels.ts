@@ -14,7 +14,7 @@ export const PALETTE = {
   t: "#148a96", // InvestAZ
   p: "#6638b6", // RWU purple
   c: "#00a9ce", // RWU cyan
-  // Skin and stubble, only used by the small people
+  // Skin and its shade, only used by the small people
   f: "#f2b48c",
   d: "#c98a66",
 } as const;
