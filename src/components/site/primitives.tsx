@@ -9,29 +9,23 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
 
 export function SectionHeading({ title, lead, className }: { title: string; lead?: string; className?: string }) {
   return (
-    <div className={cn("max-w-2xl", className)}>
-      <h2 className="font-heading text-[30px] leading-[1.1] font-semibold tracking-[-0.02em] text-ink sm:text-[38px]">
-        {title}
-      </h2>
-      {lead && <p className="mt-3 text-[17px] leading-relaxed text-body">{lead}</p>}
+    <div className={cn("max-w-3xl", className)}>
+      <h2 className="text-[36px] leading-[1.02] font-normal tracking-[-0.035em] text-ink sm:text-[56px]">{title}</h2>
+      {lead && <p className="mt-4 text-[17px] leading-relaxed text-body">{lead}</p>}
     </div>
   );
 }
 
 export function Tag({ children }: { children: ReactNode }) {
-  return (
-    <li className="rounded-full border border-rule bg-surface px-3 py-1.5 text-[13.5px] leading-none text-body">
-      {children}
-    </li>
-  );
+  return <li className="bg-hover px-3 py-2 text-[14px] leading-none text-ink">{children}</li>;
 }
 
 const buttonBase =
-  "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+  "pixel-corners pixel-flood inline-flex h-12 shrink-0 items-center justify-center gap-2 overflow-hidden px-6 text-[15px] font-medium whitespace-nowrap transition-colors focus-visible:underline focus-visible:underline-offset-4 focus-visible:outline-none";
 
 export const buttonStyles = {
-  primary: cn(buttonBase, "bg-ink text-white hover:bg-brand"),
-  secondary: cn(buttonBase, "border border-line bg-surface text-ink hover:border-ink"),
+  primary: cn(buttonBase, "bg-ink text-white"),
+  secondary: cn(buttonBase, "bg-hover text-ink hover:text-white focus-visible:text-white"),
 };
 
 type ButtonLinkProps = ComponentProps<"a"> & { variant?: keyof typeof buttonStyles };

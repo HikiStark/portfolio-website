@@ -1,0 +1,119 @@
+// The pixel language of the site: palette, sprites, letters and noise.
+// Everything drawn on a canvas and every icon comes from here.
+
+export const PALETTE = {
+  k: "#14142b", // ink
+  b: "#3a2ee6", // cobalt
+  s: "#8fa6ff", // sky
+  o: "#ff5a1f", // safety orange
+  y: "#ffc23d", // hot
+  w: "#ffffff",
+} as const;
+
+export type PixelColor = keyof typeof PALETTE;
+
+// One character is one pixel, "." is empty.
+const ART = {
+  part: ["bbbbb", "bssbb", "bsbbb", "bbbbo", "bbboo"],
+  arrow: ["..bbbbbb", "..bbbbbb", "......bb", ".....bbb", "....bbbb", "...bbbbb", "..bbb.bb", ".bbb..bb", "bbb.....", "bb......"],
+  back: ["...bb...", "..bb....", ".bb.....", "bbbbbbbb", "bbbbbbbb", ".bb.....", "..bb....", "...bb..."],
+  down: ["...bb...", "...bb...", "...bb...", "bb.bb.bb", ".bbbbbb.", "..bbbb..", "...bb...", "........", "oooooooo", "oooooooo"],
+  mail: ["kkkkkkkkkkkk", "kksssssssskk", "kskssssssksk", "kssksssskssk", "kssskssksssk", "kssssoossssk", "kssssssssssk", "kssssssssssk", "kkkkkkkkkkkk"],
+  phone: ["bb........", "bbb.......", "bbb.......", "bb........", ".bb.......", ".bbb..bb..", "..bbbbbbb.", "...bbbbbb.", ".....bbb.."],
+  smile: ["..yyyyyy..", ".yyyyyyyy.", "yyyyyyyyyy", "yykyyyykyy", "yykyyyykyy", "yyyyyyyyyy", "yykyyyykyy", "yyykkkkyyy", ".yyyyyyyy.", "..yyyyyy.."],
+  now: ["...oooo...", ".oooooooo.", ".oooyyooo.", "oooyyyyooo", "ooyyyyyyoo", "ooyyyyyyoo", "oooyyyyooo", ".oooyyooo.", ".oooooooo.", "...oooo..."],
+  clock: ["...kkkk...", ".kkwwwwkk.", ".kwwowwwk.", "kwwwowwwwk", "kwwwowwwwk", "kwwwooowwk", "kwwwwwwwwk", ".kwwwwwwk.", ".kkwwwwkk.", "...kkkk..."],
+  cap: [".....kk.....", "...kkkkkk...", ".kkkkkkkkkk.", "kkkkkkkkkkkk", ".kkkkkkkkkko", "...bbbbbb..o", "...bbbbbb..o", "...bbbbbb..y", "....bbbb...y"],
+  speech: ["bbbbbbbbbbbb", "bbbbbbbbbbbb", "bbwwbwwbwwbb", "bbwwbwwbwwbb", "bbbbbbbbbbbb", "bbbbbbbbbbbb", "..bbb.......", "..bb........", "..b........."],
+  // One per role and project
+  bolt: ["......yyyy", ".....yyyy.", "....yyyy..", "...yyyy...", "..yyyyyyyy", ".ooyyyyyy.", ".....yyy..", "....yyy...", "...ooy....", "..oo......", "..o......."],
+  invoice: ["kkkkkkkk....", "kwwwwwkkk...", "kwbbbwwwk...", "kwwwwwwwk...", "kwsssswwk...", "kwwwwwwwk...", "kwssswwwk..o", "kwwwwwwwk.oo", "kwssswoo.oo.", "kwwwwwooooo.", "kwwwwwwooo..", "kkkkkkk.o..."],
+  check: ["bbbbbbbbbbbb", "bwwwwwwwwwwb", "bwwwwwwwwowb", "bwwwwwwwoowb", "bwowwwwoowwb", "bwoowwoowwwb", "bwwoooowwwwb", "bwwwoowwwwwb", "bwwwwwwwwwwb", "bbbbbbbbbbbb"],
+  car: ["............", "....ooooo...", "...oosssoo..", "..ooosssooo.", "oooooooooooo", "oyoooooooooo", "ookkoooookko", "..kwk...kwk.", "...k.....k.."],
+  rover: ["..bbb.......", "..bsb.......", "...k........", "...k...yyyy.", "...k..yyyy..", ".ssssssssss.", ".soooooooos.", ".ssssssssss.", "..k..kk..k..", ".kkk.kk.kkk.", ".kwkkwwkkwk.", ".kkk.kk.kkk."],
+  euro: ["...bbbbbb...", "..bbbbbbbb..", ".bbbbwwwwbb.", "bbbbwbbbbbbb", "bbwwwwwwbbbb", "bbbbwbbbbbbb", "bbwwwwwwbbbb", "bbbbwbbbbbbb", ".bbbbwwwwbb.", "..bbbbbbbb..", "...bbbbbb..."],
+  terminal: ["kkkkkkkkkkkk", "kokykskkkkkk", "kkkkkkkkkkkk", "kkskkkkkkkkk", "kkkskkkkkkkk", "kkkkskkkkkkk", "kkkskkkkkkkk", "kkskkyyyykkk", "kkkkkkkkkkkk", "kkkkkkkkkkkk"],
+  arm: ["...kkk......", "...kwkoo....", "...kkkoooo..", "..oo...ookk.", "..oo....kwk.", ".oo.....kkk.", ".oo....k...k", "kkk....k...k", "kwk....kbbbk", "kkk.....bbb.", "kkkkk...bbb.", "kkkkk......."],
+} satisfies Record<string, string[]>;
+
+export type SpriteName = keyof typeof ART;
+export type Pixel = { x: number; y: number; c: PixelColor };
+export type Sprite = { w: number; h: number; pixels: Pixel[] };
+
+function parse(rows: string[]): Sprite {
+  const pixels: Pixel[] = [];
+  rows.forEach((row, y) =>
+    [...row].forEach((c, x) => {
+      if (c !== ".") pixels.push({ x, y, c: c as PixelColor });
+    }),
+  );
+  return { w: Math.max(...rows.map((r) => r.length)), h: rows.length, pixels };
+}
+
+export const SPRITES = Object.fromEntries(
+  Object.entries(ART).map(([name, rows]) => [name, parse(rows)]),
+) as Record<SpriteName, Sprite>;
+
+export const isSprite = (name: string | null | undefined): name is SpriteName => !!name && name in SPRITES;
+
+const LETTERS: Record<string, string[]> = {
+  A: [".###.", "#...#", "#####", "#...#", "#...#"],
+  H: ["#...#", "#...#", "#####", "#...#", "#...#"],
+  I: ["#", "#", "#", "#", "#"],
+  K: ["#..#", "#.#.", "##..", "#.#.", "#..#"],
+  S: ["#####", "#....", "#####", "....#", "#####"],
+  Y: ["#...#", ".#.#.", "..#..", "..#..", "..#.."],
+  " ": ["..", "..", "..", "..", ".."],
+};
+
+/** Positions of every filled block of a word, five blocks tall. */
+export function word(text: string): { w: number; blocks: { x: number; y: number }[] } {
+  const blocks: { x: number; y: number }[] = [];
+  let left = 0;
+  for (const letter of text) {
+    const rows = LETTERS[letter];
+    rows.forEach((row, y) => [...row].forEach((c, x) => c === "#" && blocks.push({ x: left + x, y })));
+    left += rows[0].length + 1;
+  }
+  return { w: left - 1, blocks };
+}
+
+export function hash(x: number, y: number, seed = 0) {
+  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 144269504)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
+export function noise(x: number, y: number, seed = 0) {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const fx = x - xi;
+  const fy = y - yi;
+  const u = fx * fx * (3 - 2 * fx);
+  const v = fy * fy * (3 - 2 * fy);
+  const a = hash(xi, yi, seed);
+  const b = hash(xi + 1, yi, seed);
+  const c = hash(xi, yi + 1, seed);
+  const d = hash(xi + 1, yi + 1, seed);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+export const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
+
+/** Diagonal streaks of loose work drifting past, 0 to 1. */
+export function streaks(x: number, y: number, t: number, seed = 3) {
+  const along = x * 0.8 - y * 1.25;
+  const across = x * 0.42 + y * 0.9;
+  return 0.62 * noise(across / 13 + t * 0.05, along / 46 - t * 0.09, seed) + 0.38 * noise(across / 4.5, along / 17 - t * 0.16, seed + 9);
+}
+
+/** Heat to colour, with a little grain so the edges between colours dither. */
+export function heatColor(heat: number, grain: number): PixelColor {
+  const h = heat + (grain - 0.5) * 0.13;
+  if (h > 0.9) return "y";
+  if (h > 0.76) return "o";
+  if (h > 0.63) return "s";
+  if (h > 0.42) return "b";
+  return "k";
+}

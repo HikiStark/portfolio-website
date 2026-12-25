@@ -28,13 +28,13 @@ export function Timeline() {
   };
 
   return (
-    <div className="rounded-3xl border border-rule bg-surface p-4 sm:p-7">
+    <div>
       <div className="flex gap-5 text-[13px] text-body">
         <span className="flex items-center gap-2">
-          <span className="size-2.5 rounded-full bg-ink" /> Jobs
+          <span className="size-3 bg-ink" /> Jobs
         </span>
         <span className="flex items-center gap-2">
-          <span className="size-2.5 rounded-full bg-brand" /> Own projects
+          <span className="size-3 bg-signal" /> Own projects
         </span>
       </div>
 
@@ -55,15 +55,17 @@ export function Timeline() {
           <li key={e.slug}>
             <Link
               href={entryHref(e)}
-              className="group -mx-2 block rounded-xl px-2 py-2 hover:bg-hover md:grid md:grid-cols-[250px_1fr] md:items-center md:gap-4"
+              data-cursor={e.sprite}
+              data-cursor-label={period(e)}
+              className="group block border-t border-rule py-3 hover:bg-hover md:grid md:grid-cols-[250px_1fr] md:items-center md:gap-4"
             >
               <span className="flex items-baseline justify-between gap-3 md:block">
-                <span className="block text-[14.5px] font-semibold text-ink group-hover:text-brand">{e.name}</span>
-                <span className="block shrink-0 text-[12px] text-subtle">{period(e)}</span>
+                <span className="block text-[16px] text-ink group-hover:text-brand">{e.name}</span>
+                <span className="block shrink-0 text-[13px] text-subtle">{period(e)}</span>
               </span>
-              <span className="relative mt-1.5 block h-3 rounded-full bg-hover group-hover:bg-rule md:mt-0">
+              <span className="pixel-bar relative mt-1.5 block h-[21px] bg-rule/70 md:mt-0">
                 <span
-                  className={cn("absolute inset-y-0 rounded-full", e.kind === "projects" ? "bg-brand" : "bg-ink")}
+                  className={cn("absolute inset-y-0", e.kind === "projects" ? "bg-signal" : "bg-ink group-hover:bg-brand")}
                   style={bar(e)}
                 />
               </span>

@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { Host_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { PersistentChat } from "@/components/shared/persistent-chat";
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
+import { PixelCursor } from "@/components/pixel/cursor";
 import "./globals.css";
 
-const body = Instrument_Sans({
+const body = Host_Grotesk({
   variable: "--font-body",
-  subsets: ["latin", "latin-ext"],
-});
-
-const display = Bricolage_Grotesque({
-  variable: "--font-display",
   subsets: ["latin", "latin-ext"],
 });
 
@@ -32,12 +28,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${body.variable} ${display.variable} antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${body.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col bg-canvas">
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
         <PersistentChat />
+        <PixelCursor />
         <Analytics />
       </body>
     </html>

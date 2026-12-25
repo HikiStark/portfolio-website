@@ -1,140 +1,142 @@
 import Link from "next/link";
-import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from "@heroicons/react/24/outline";
+import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import { entries, entryHref, period, type Entry, type Section } from "@/content/cv";
+import { CollectPart } from "@/components/pixel/parts";
+import { PixelCover } from "@/components/pixel/pixel-cover";
+import { Sprite } from "@/components/pixel/sprite";
 import { ButtonLink, Tag } from "@/components/site/primitives";
-import { cn } from "@/lib/utils";
+import { Steps } from "./steps";
 
 function SectionBody({ section }: { section: Section }) {
   return (
-    <div className="grid gap-4 border-t border-line py-10 md:grid-cols-[260px_1fr] md:gap-10">
-      <h2 className="font-heading text-[22px] leading-tight font-semibold tracking-[-0.015em] text-ink">
-        {section.heading}
-      </h2>
-      <div className="space-y-4">
-        {section.text?.map((t) => (
-          <p key={t} className="max-w-2xl text-[17px] leading-relaxed text-body">
-            {t}
-          </p>
-        ))}
-        {section.points && (
-          <ul className="max-w-2xl space-y-3">
-            {section.points.map((p) => (
-              <li key={p} className="flex gap-3 text-[17px] leading-relaxed text-body">
-                <span aria-hidden className="mt-[11px] size-1.5 shrink-0 rounded-full bg-brand" />
-                {p}
-              </li>
-            ))}
-          </ul>
-        )}
-        {section.steps && (
-          <ol
-            className={cn(
-              "grid gap-3 sm:grid-cols-2",
-              section.steps.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
-            )}
-          >
-            {section.steps.map((step, i) => (
-              <li key={step.title} className="rounded-2xl border border-rule bg-surface p-4">
-                <span className="flex size-7 items-center justify-center rounded-full bg-brand text-[13px] font-semibold text-white">
-                  {i + 1}
-                </span>
-                <p className="mt-3 text-[15.5px] font-semibold text-ink">{step.title}</p>
-                {step.text && <p className="mt-1 text-[14.5px] leading-snug text-body">{step.text}</p>}
-              </li>
-            ))}
-          </ol>
-        )}
+    <section className="border-t border-line py-12 md:py-16">
+      <div className={section.steps ? "" : "grid gap-5 md:grid-cols-[1fr_1.6fr] md:gap-12"}>
+        <h2 className="max-w-xl text-[27px] leading-[1.08] tracking-[-0.03em] text-ink md:text-[34px]">{section.heading}</h2>
+        <div className={section.steps ? "mt-5" : ""}>
+          {section.text?.map((t) => (
+            <p key={t} className="mb-4 max-w-2xl text-[18px] leading-relaxed text-body last:mb-0">
+              {t}
+            </p>
+          ))}
+          {section.points && (
+            <ul className="max-w-2xl">
+              {section.points.map((p) => (
+                <li key={p} className="flex gap-4 border-b border-rule py-4 text-[18px] leading-relaxed text-body first:pt-0 last:border-0">
+                  <span aria-hidden className="mt-[11px] size-2 shrink-0 bg-signal" />
+                  {p}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
-    </div>
+      {section.steps && (
+        <div className="mt-10">
+          <Steps steps={section.steps} />
+        </div>
+      )}
+    </section>
   );
 }
 
 export function EntryPage({ entry }: { entry: Entry }) {
   const index = entries.findIndex((e) => e.slug === entry.slug);
-  const previous = entries[(index - 1 + entries.length) % entries.length];
   const next = entries[(index + 1) % entries.length];
   const back = entry.kind === "experience" ? "All experience" : "All projects";
 
   return (
-    <article className="wrap pt-10 pb-20">
-      <Link
-        href={`/#${entry.kind}`}
-        className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-body hover:text-ink"
-      >
-        <ArrowLeftIcon className="size-4 stroke-2" /> {back}
-      </Link>
+    <article data-cursor={entry.sprite}>
+      <CollectPart slug={entry.slug} />
+      <header>
+        <div className="wrap grid md:grid-cols-[1fr_340px]">
+          <div className="pt-8 pb-8 md:py-10 md:pr-8">
+            <Link href={`/#${entry.kind}`} data-cursor="back" className="text-[15px] text-body underline-offset-4 hover:text-ink hover:underline">
+              {back}
+            </Link>
+            <h1 className="mt-5 text-[clamp(38px,6.2vw,76px)] leading-[0.96] font-light tracking-[-0.045em] text-balance text-ink">
+              {entry.name}
+            </h1>
+          </div>
+          <dl className="grid content-end gap-4 pb-8 text-[15px] leading-snug md:border-l md:border-rule md:py-10 md:pl-8">
+            <div>
+              <dt className="text-subtle">Role</dt>
+              <dd className="text-ink">{entry.role}</dd>
+            </div>
+            <div>
+              <dt className="text-subtle">When and where</dt>
+              <dd className="text-ink">
+                {period(entry)}
+                <br />
+                {entry.place}
+              </dd>
+            </div>
+            {entry.status && (
+              <div>
+                <dt className="text-subtle">Status</dt>
+                <dd className="flex items-center gap-2 text-ink">
+                  <span aria-hidden className="size-2 animate-pulse bg-signal" /> {entry.status}
+                </dd>
+              </div>
+            )}
+          </dl>
+        </div>
+        <div className="pixel-paper border-y border-rule">
+          <PixelCover name={entry.sprite} seed={index + 2} className="block h-[240px] w-full md:h-[360px]" />
+        </div>
+      </header>
 
-      <header className="mt-10">
-        {entry.status && (
-          <p className="mb-4 inline-block rounded-full bg-brand-soft px-3 py-1.5 text-[13px] font-semibold text-brand">
-            {entry.status}
-          </p>
-        )}
-        <h1 className="font-heading text-[40px] leading-[1.04] font-semibold tracking-[-0.03em] text-ink sm:text-[60px]">
-          {entry.name}
-        </h1>
-        <p className="mt-3 text-[18px] font-semibold text-ink">{entry.role}</p>
-        <p className="mt-1 text-[15px] text-subtle">
-          {period(entry)} · {entry.place}
-        </p>
-        <p className="mt-7 max-w-2xl text-[20px] leading-relaxed text-body">{entry.summary}</p>
+      <div className="wrap pt-16 pb-24 md:pt-24">
+        <p className="max-w-4xl text-[26px] leading-[1.24] tracking-[-0.022em] text-ink md:text-[38px]">{entry.summary}</p>
         {entry.link && (
-          <ButtonLink
-            variant="secondary"
-            href={entry.link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6"
-          >
+          <ButtonLink href={entry.link.href} target="_blank" rel="noopener noreferrer" className="mt-8">
             {entry.link.label} <ArrowUpRightIcon className="size-4 stroke-2" />
           </ButtonLink>
         )}
-      </header>
 
-      {entry.facts.length > 0 && (
-        <dl className="mt-12 flex flex-wrap gap-px overflow-hidden rounded-3xl border border-rule bg-rule">
-          {entry.facts.map((f) => (
-            <div key={f.label} className="flex min-w-[210px] flex-1 flex-col-reverse justify-end bg-surface p-6">
-              <dt className="mt-2 text-[14.5px] leading-snug text-body">{f.label}</dt>
-              <dd className="font-heading text-[32px] leading-none font-semibold tracking-[-0.03em] text-ink">
-                {f.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-
-      <div className="mt-14">
-        {entry.sections.map((section) => (
-          <SectionBody key={section.heading} section={section} />
-        ))}
-        <div className="grid gap-4 border-t border-line py-10 md:grid-cols-[260px_1fr] md:gap-10">
-          <h2 className="font-heading text-[22px] leading-tight font-semibold text-ink">Tools and skills</h2>
-          <ul className="flex flex-wrap gap-2">
-            {entry.stack.map((item) => (
-              <Tag key={item}>{item}</Tag>
+        {entry.facts.length > 0 && (
+          <dl className="mt-16 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
+            {entry.facts.map((f) => (
+              <div key={f.label} className="flex flex-col-reverse justify-end border-t border-ink pt-4">
+                <dt className="mt-3 max-w-[240px] text-[15.5px] leading-snug text-body">{f.label}</dt>
+                <dd className="text-[42px] leading-none font-light tracking-[-0.045em] whitespace-nowrap text-ink md:text-[52px]">
+                  {f.value}
+                </dd>
+              </div>
             ))}
-          </ul>
+          </dl>
+        )}
+
+        <div className="mt-20">
+          {entry.sections.map((section) => (
+            <SectionBody key={section.heading} section={section} />
+          ))}
+          <section className="grid gap-5 border-t border-line py-12 md:grid-cols-[1fr_1.6fr] md:gap-12 md:py-16">
+            <h2 className="text-[27px] leading-[1.08] tracking-[-0.03em] text-ink md:text-[34px]">Tools and skills</h2>
+            <ul className="flex flex-wrap content-start gap-1.5">
+              {entry.stack.map((item) => (
+                <Tag key={item}>{item}</Tag>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
 
-      <nav aria-label="More work" className="grid gap-4 sm:grid-cols-2">
-        <Link href={entryHref(previous)} className="group rounded-3xl border border-rule bg-surface p-5 hover:border-ink">
-          <span className="flex items-center gap-2 text-[13.5px] text-subtle">
-            <ArrowLeftIcon className="size-4" /> Previous
+      <Link
+        href={entryHref(next)}
+        data-cursor={next.sprite}
+        data-cursor-label="Keep reading"
+        className="group pixel-flood block overflow-hidden border-t border-rule bg-hover text-ink hover:text-white focus-visible:text-white"
+      >
+        <span className="wrap flex items-center justify-between gap-6 py-12 md:py-16">
+          <span>
+            <span className="block text-[15px]">Next</span>
+            <span className="mt-1 block text-[30px] leading-[1.02] tracking-[-0.035em] md:text-[52px]">{next.name}</span>
           </span>
-          <span className="mt-1 block text-[17px] font-semibold text-ink group-hover:text-brand">{previous.name}</span>
-        </Link>
-        <Link
-          href={entryHref(next)}
-          className="group rounded-3xl border border-rule bg-surface p-5 text-right hover:border-ink"
-        >
-          <span className="flex items-center justify-end gap-2 text-[13.5px] text-subtle">
-            Next <ArrowRightIcon className="size-4" />
+          <span className="bg-white p-3">
+            <Sprite name={next.sprite} className="size-14 md:size-20" />
           </span>
-          <span className="mt-1 block text-[17px] font-semibold text-ink group-hover:text-brand">{next.name}</span>
-        </Link>
-      </nav>
+        </span>
+      </Link>
     </article>
   );
 }

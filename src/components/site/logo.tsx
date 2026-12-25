@@ -26,7 +26,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Link href="/" aria-label="Hikmat Imanov, home" className={cn("flex items-center gap-2.5", className)}>
       <PixelMark className="size-5" />
-      <span className="font-heading text-[18px] font-semibold tracking-[-0.02em] text-ink">Hikmat Imanov</span>
+      <span className="text-[18px] font-medium tracking-[-0.02em] text-ink">Hikmat Imanov</span>
     </Link>
   );
 }

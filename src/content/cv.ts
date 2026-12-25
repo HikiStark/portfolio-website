@@ -2,6 +2,8 @@
 // Facts come from the "Hiki Experience (master file)" doc and the current CV.
 // Do not add claims that are not in those two sources.
 
+import type { SpriteName } from "@/lib/pixels";
+
 export const profile = {
   name: "Hikmat Imanov",
   nickname: "Hiki",
@@ -25,21 +27,24 @@ export const highlights = [
   { value: "770+", label: "test files behind Notiva, my AI finance agent" },
 ];
 
-export const now = [
+export const now: { title: string; text: string; href: string; linkLabel: string; sprite: SpriteName }[] = [
   {
     title: "Building Notiva",
+    sprite: "euro",
     text: "An AI finance agent for freelancers in Germany. It is in pre-launch and being tested with users.",
     href: "/projects/notiva",
     linkLabel: "How Notiva works",
   },
   {
     title: "Improving how I build with agents",
+    sprite: "terminal",
     text: "A coding setup that remembers its mistakes, and an orchestrator that plans work and waits for my approval.",
     href: "/projects/agentic-engineering",
     linkLabel: "See the setup",
   },
   {
     title: "Open to new roles",
+    sprite: "mail",
     text: "AI engineering and forward deployed roles, in Munich or remote.",
     href: "#contact",
     linkLabel: "Get in touch",
@@ -73,11 +78,14 @@ export type Entry = {
   sections: Section[];
   stack: string[];
   link?: { label: string; href: string };
+  /** Pixel symbol: the icon on the page and the shape the cursor takes. */
+  sprite: SpriteName;
 };
 
 export const experience: Entry[] = [
   {
     slug: "spectrum",
+    sprite: "bolt",
     kind: "experience",
     name: "Spectrum Elektrotechnik",
     role: "Engineering & Sales, working student",
@@ -123,6 +131,7 @@ export const experience: Entry[] = [
   },
   {
     slug: "algoritma-investaz",
+    sprite: "invoice",
     kind: "experience",
     name: "Algoritma, for InvestAZ",
     role: "Applied AI Engineer, forward deployed",
@@ -184,6 +193,7 @@ export const experience: Entry[] = [
   },
   {
     slug: "soluware",
+    sprite: "check",
     kind: "experience",
     name: "Soluware",
     role: "Working student, software development",
@@ -206,6 +216,7 @@ export const experience: Entry[] = [
   },
   {
     slug: "rwu",
+    sprite: "car",
     kind: "experience",
     name: "Ravensburg-Weingarten University",
     role: "Software developer and engineer, working student",
@@ -229,6 +240,7 @@ export const experience: Entry[] = [
   },
   {
     slug: "rover-to-mars",
+    sprite: "rover",
     kind: "experience",
     name: "Rover To Mars",
     role: "Robotics engineering intern",
@@ -255,6 +267,7 @@ export const experience: Entry[] = [
 export const projects: Entry[] = [
   {
     slug: "notiva",
+    sprite: "euro",
     kind: "projects",
     name: "Notiva",
     role: "Founding Engineer, AI Agent Engineer & System Architect",
@@ -310,6 +323,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "agentic-engineering",
+    sprite: "terminal",
     kind: "projects",
     name: "My agentic engineering setup",
     role: "Tooling I build and use every day",
@@ -345,6 +359,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "multroid-robotics",
+    sprite: "arm",
     kind: "projects",
     name: "Multroid Robotics",
     role: "Physical AI & VLM Engineer, Robotics & Mechanical Engineer",

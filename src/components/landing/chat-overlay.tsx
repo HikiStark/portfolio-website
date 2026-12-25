@@ -240,7 +240,7 @@ export function ChatOverlay() {
         <button
           type="button"
           onClick={() => setIsMinimized(false)}
-          className="flex items-center gap-2.5 rounded-[12px] bg-[linear-gradient(180deg,#3b3b3b_0%,#1b1b1b_100%)] px-4 py-3 text-[15px] font-medium whitespace-nowrap text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_30px_-10px_rgba(0,0,0,0.5)] transition-transform hover:-translate-y-0.5"
+          className="flex items-center gap-2.5 rounded-none bg-ink px-4 py-3 text-[15px] font-medium whitespace-nowrap text-white shadow-[0_0_0_3px_#fff] transition-transform hover:bg-brand"
         >
           {voiceStatus !== "idle" ? (
             <>
@@ -269,7 +269,7 @@ export function ChatOverlay() {
     >
       {/* Messages */}
       {messages.length > 0 && (
-        <div className="overflow-hidden rounded-[14px] border border-[#e3e3e3] bg-surface shadow-[0_24px_48px_-24px_rgba(0,0,0,0.3)]">
+        <div className="overflow-hidden rounded-none border border-ink bg-surface">
           <div className="flex items-center justify-between border-b border-rule py-2 pr-2 pl-4">
             <span className="flex items-center gap-2 text-[12px] tracking-[0.04em] text-subtle uppercase">
               <PixelMark className="size-3.5" /> Ask Hiki
@@ -277,7 +277,7 @@ export function ChatOverlay() {
             <button
               type="button"
               onClick={() => setIsMinimized(true)}
-              className="flex size-8 items-center justify-center rounded-lg text-subtle transition-colors hover:bg-hover hover:text-ink"
+              className="flex size-8 items-center justify-center rounded-none text-subtle transition-colors hover:bg-hover hover:text-ink"
               aria-label="Minimize chat"
             >
               <XMarkIcon className="size-4 stroke-2" />
@@ -305,7 +305,7 @@ export function ChatOverlay() {
 
       {/* Hint — on hover while idle */}
       {!isActive && isHovered && (
-        <div className="rounded-[14px] border border-[#e3e3e3] bg-surface p-4 shadow-[0_16px_32px_-20px_rgba(0,0,0,0.3)] animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <div className="rounded-none border border-ink bg-surface p-4 animate-in fade-in slide-in-from-bottom-2 duration-200">
           <p className="text-[14px] leading-relaxed text-body">
             Hiki answers by text here or in a live voice conversation. Click the microphone to talk, or type your
             question below.
@@ -315,7 +315,7 @@ export function ChatOverlay() {
 
       {/* Voice status */}
       {voiceStatusText && (
-        <div className="flex items-center gap-3 rounded-[12px] border border-[#e3e3e3] bg-surface py-2 pr-2 pl-4 shadow-[0_16px_32px_-20px_rgba(0,0,0,0.3)]">
+        <div className="flex items-center gap-3 rounded-none border border-ink bg-surface py-2 pr-2 pl-4">
           <span
             className={cn(
               "size-2.5 shrink-0",
@@ -326,7 +326,7 @@ export function ChatOverlay() {
           <button
             type="button"
             onClick={stopConversation}
-            className="flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-body transition-colors hover:bg-hover hover:text-ink"
+            className="flex h-8 items-center gap-1.5 rounded-none px-2.5 text-[13px] font-medium text-body transition-colors hover:bg-hover hover:text-ink"
           >
             <StopIcon className="size-4 stroke-2" /> End
           </button>
@@ -340,7 +340,7 @@ export function ChatOverlay() {
             e.preventDefault();
             handleSend();
           }}
-          className="flex flex-1 items-center gap-2 rounded-[12px] border border-[#e3e3e3] bg-surface p-1.5 pl-4 shadow-[0_12px_32px_-16px_rgba(0,0,0,0.35)] transition-colors focus-within:border-brand/50"
+          className="flex flex-1 items-center gap-2 rounded-none border border-ink bg-surface p-1.5 pl-4 transition-colors focus-within:border-brand/50"
         >
           <input
             type="text"
@@ -355,7 +355,7 @@ export function ChatOverlay() {
             type="submit"
             aria-label="Send"
             disabled={isLoading || !input.trim() || voiceStatus !== "idle"}
-            className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-[linear-gradient(180deg,#3b3b3b_0%,#1b1b1b_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition-opacity disabled:opacity-30"
+            className="flex size-9 shrink-0 items-center justify-center rounded-none bg-ink text-white transition-opacity disabled:opacity-30"
           >
             <ArrowUpIcon className="size-4 stroke-2" />
           </button>
@@ -369,9 +369,9 @@ export function ChatOverlay() {
             disabled={isLoading}
             aria-label={voiceStatus === "idle" ? "Start voice conversation" : "End voice conversation"}
             className={cn(
-              "flex size-[50px] items-center justify-center rounded-[12px] border shadow-[0_12px_32px_-16px_rgba(0,0,0,0.35)] transition-colors disabled:opacity-40",
-              voiceStatus === "idle" && "border-[#e3e3e3] bg-surface text-brand hover:border-brand/50",
-              voiceStatus === "connecting" && "border-[#e3e3e3] bg-surface text-subtle",
+              "flex size-[50px] items-center justify-center rounded-none border transition-colors disabled:opacity-40",
+              voiceStatus === "idle" && "border-ink bg-surface text-brand hover:border-brand/50",
+              voiceStatus === "connecting" && "border-ink bg-surface text-subtle",
               (voiceStatus === "listening" || voiceStatus === "speaking") && "border-brand bg-brand text-white",
             )}
           >
@@ -388,7 +388,7 @@ export function ChatOverlay() {
           {!isActive && isHovered && (
             <div className="pointer-events-none absolute top-1/2 right-full mr-3 hidden -translate-y-1/2 animate-in fade-in slide-in-from-right-2 duration-200 sm:block">
               <div className="flex items-center">
-                <span className="rounded-[9px] bg-ink px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-white shadow-lg">
+                <span className="rounded-none bg-ink px-3.5 py-2 text-[13px] font-medium whitespace-nowrap text-white shadow-lg">
                   Talk to Hiki live
                 </span>
                 <svg width="6" height="12" viewBox="0 0 6 12" className="text-ink">
