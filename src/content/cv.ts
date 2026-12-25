@@ -439,19 +439,27 @@ export const education = {
 export const skills = [
   {
     label: "AI agents and LLMs",
-    items: ["Agentic workflows", "Agent orchestration", "LLM evals", "Claude API", "OpenAI API", "Local LLMs", "MCP", "LangChain", "OCR and document processing"],
+    items: ["Agentic workflows", "Agent orchestration", "Agent memory", "AI pipelines", "LLM integration", "LLM evals", "MCP", "Claude API", "OpenAI API", "Local LLMs", "LangChain", "Claude Code", "Codex", "OCR", "Document processing", "Vector search"],
   },
   {
-    label: "Backend and web",
-    items: ["Python", "TypeScript", "Node.js", "FastAPI", "PostgreSQL", "Next.js", "React", "Multi-tenant SaaS"],
+    label: "Machine learning and vision",
+    items: ["PyTorch", "Computer vision", "YOLO", "Vision-language models (VLM)", "Vision-language-action models (VLA)", "Reinforcement learning", "Model training", "Dataset labeling"],
   },
   {
-    label: "Robotics and hardware",
-    items: ["C++", "ROS 2", "NVIDIA Isaac Sim", "PyTorch", "Computer vision", "CAD", "Jetson Nano", "EtherCAT"],
+    label: "Programming languages",
+    items: ["Python", "TypeScript", "JavaScript", "C++", "Swift and SwiftUI"],
+  },
+  {
+    label: "Web and backend",
+    items: ["FastAPI", "Node.js", "Fastify", "Next.js", "React", "shadcn/ui", "PostgreSQL", "pgvector", "Supabase", "BullMQ", "Multi-tenant SaaS"],
   },
   {
     label: "Cloud and delivery",
     items: ["Google Cloud", "AWS", "CI/CD", "Git", "Sentry", "Linux"],
+  },
+  {
+    label: "Robotics and hardware",
+    items: ["ROS 2", "NVIDIA Isaac Sim", "Jetson Nano", "EtherCAT", "Inverse kinematics", "Sensors and control", "CAD", "Fusion 360", "CNC part design", "3D printing"],
   },
 ];
 
