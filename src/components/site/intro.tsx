@@ -2,9 +2,10 @@ import { RIGHT_HALF } from "./logo";
 
 // The loading screen: the logo builds itself from falling pixels, then the screen breaks away
 // along the logo's diagonal. It runs before React on every page load and reload, but not for the
-// back button or links inside the site, never longer than two seconds, and any click, key or
-// scroll ends it. The canvas is added outside
-// <body> so it does not take part in hydration. Without JavaScript nothing covers the page.
+// back button or links inside the site. It takes about 2.7 seconds, at most 4.4 when fonts are
+// slow, and any click, key or scroll ends it at double speed. The canvas is added outside <body>
+// so it does not take part in hydration. Without JavaScript nothing covers the page.
+// IN, OUT and MAX are in beats of PACE milliseconds, so PACE alone sets the speed.
 const SCRIPT = `(function(d,w){
 var nav=performance.getEntriesByType("navigation")[0];if(nav&&nav.type==="back_forward")return;
 if(w.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -18,17 +19,17 @@ var N=20,s=Math.max(6,Math.round(Math.min(W,H)*.34/N)),L=Math.round((W-N*s)/2),T
 var half=new Path2D(${JSON.stringify(RIGHT_HALF)}),t=d.createElement("canvas").getContext("2d");
 for(var i=0;i<N;i++)for(var j=0;j<N;j++){var u=(i+.5)*2,v=(j+.5)*2,a=t.isPointInPath(half,u,v),b=t.isPointInPath(half,40-u,40-v);
 if(a||b)P.push({i:i,j:j,d:(N-1-j)*.022+hash(i,j)*.2+(a?.08:0),o:hash(j,i)<.16})}
-var IN=.85,OUT=.5,MAX=1.7,start=performance.now(),leave=0,ready=false,shown=0,over=false;
+var PACE=2000,exit=PACE,IN=.85,OUT=.5,MAX=1.7,start=performance.now(),leave=0,ready=false,shown=0,over=false;
 function done(){ready=true}
 if(d.fonts&&d.fonts.ready)d.addEventListener("DOMContentLoaded",function(){d.fonts.ready.then(done,done)});else ready=true;
-function skip(){if(!leave)leave=performance.now()}
+function skip(){if(!leave){leave=performance.now();exit=PACE/2}}
 ["pointerdown","keydown","wheel","touchmove"].forEach(function(e){w.addEventListener(e,skip,{passive:true,once:true})});
 function end(){if(over)return;over=true;c.remove();["pointerdown","keydown","wheel","touchmove"].forEach(function(e){w.removeEventListener(e,skip)})}
-setTimeout(end,(MAX+OUT)*1000+600);
+setTimeout(end,(MAX+OUT)*PACE+600);
 var B=Math.max(28,Math.round(Math.max(W,H)/26));
-function frame(now){if(over)return;var e=(now-start)/1000;
+function frame(now){if(over)return;var e=(now-start)/PACE;
 if(!leave&&((e>IN&&ready)||e>MAX))leave=now;
-x.clearRect(0,0,W,H);var k=leave?(now-leave)/1000/OUT:0;if(k>=1)return end();
+x.clearRect(0,0,W,H);var k=leave?(now-leave)/exit/OUT:0;if(k>=1)return end();
 x.fillStyle="#3a2ee6";
 if(!k)x.fillRect(0,0,W,H);
 else for(var p=0;p*B<W;p++)for(var q=0;q*B<H;q++){var g=((p*B)/W+(1-(q*B)/H)*.7)/1.7*.7+hash(p,q)*.3;
