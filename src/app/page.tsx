@@ -46,13 +46,13 @@ export default function Home() {
             machines.
           </h1>
           <div className="flex flex-col justify-between gap-6 pb-7 md:border-l md:border-rule md:py-9 md:pl-8">
-            <p className="text-[15px] leading-[1.35] tracking-[0.02em] text-ink uppercase">
-              <span className="block md:[text-align-last:justify]">Applied AI and full-stack</span>
-              <span className="block md:[text-align-last:justify]">engineer based in Munich</span>
+            <p className="text-[15px] leading-[1.35] tracking-[0.02em] text-ink uppercase md:text-[20px] md:leading-[1.2] md:tracking-[-0.01em]">
+              <span className="block">Applied AI and full-stack</span>
+              <span className="block">engineer based in Munich</span>
             </p>
-            <div className="hidden items-start justify-between gap-6 md:flex">
+            <div className="hidden items-start gap-4 md:flex">
               <LogoMark className="mt-0.5 size-6 text-ink" />
-              <p className="max-w-[250px] text-[14.5px] leading-snug text-body md:text-right">
+              <p className="max-w-[250px] text-[14.5px] leading-snug text-body">
                 From the first interview to the backend and the checks that keep agents honest.
               </p>
             </div>
