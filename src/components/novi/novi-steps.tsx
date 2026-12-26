@@ -2,93 +2,109 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Section } from "@/content/cv";
-import type { Novi } from "@/lib/novi";
+import { clamp } from "@/lib/pixels";
 import { cn } from "@/lib/utils";
-import { NoviCanvas } from "./novi-canvas";
+import { LOOK, NoviPerch } from "./novi-guide";
 
-/** A process that Novi acts out, step by step. Picking a step keeps Novi on it. */
-export function NoviSteps({ steps }: { steps: NonNullable<Section["steps"]> }) {
+/** A process that Novi acts out. It stays on screen while scrolling, and scrolling moves through the steps. */
+export function NoviSteps({ heading, steps }: { heading: string; steps: NonNullable<Section["steps"]> }) {
   const [active, setActive] = useState(0);
-  const [picked, setPicked] = useState(false);
-  const [novi, setNovi] = useState<Novi | null>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLOListElement>(null);
+  const [progress, setProgress] = useState(0);
+  const track = useRef<HTMLElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
+
+  /** How far the section can scroll while it is held, 0 when the window is too low for that. */
+  const room = () => (track.current?.offsetHeight ?? 0) - (screen.current?.offsetHeight ?? 0);
+  const top = () => parseFloat(screen.current ? getComputedStyle(screen.current).top : "0") || 0;
 
   useEffect(() => {
-    const act = steps[active].act;
-    if (!novi || !act) return;
-
-    const stand = (instantly: boolean) => {
-      const box = stage.current?.getBoundingClientRect();
-      const item = list.current?.children[active]?.getBoundingClientRect();
-      if (!box || !item) return;
-      // Next to each other Novi stands above the step, otherwise in the middle.
-      const inRow = item.width < box.width / 3;
-      const x = inRow ? item.left + item.width / 2 - box.left : box.width / 2;
-      // Both arms need room.
-      const arm = box.height * 0.8;
-      novi.moveTo(Math.min(Math.max(x, arm), box.width - arm), instantly);
+    const read = () => {
+      const free = room();
+      if (!track.current || free < 200) return;
+      const at = clamp((top() - track.current.getBoundingClientRect().top) / free) * steps.length;
+      const step = Math.min(Math.floor(at), steps.length - 1);
+      setActive(step);
+      setProgress(clamp(at - step));
     };
-    stand(false);
-    const resize = () => stand(true);
-    window.addEventListener("resize", resize);
-
-    let left = false;
-    const perform = () =>
-      novi.play(act, () => {
-        if (left) return;
-        if (picked) perform();
-        else setActive((active + 1) % steps.length);
-      });
-    perform();
+    read();
+    window.addEventListener("scroll", read, { passive: true });
+    window.addEventListener("resize", read);
     return () => {
-      left = true;
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", read);
+      window.removeEventListener("resize", read);
     };
-  }, [novi, active, picked, steps]);
+  }, [steps.length]);
+
+  // Novi looks for a new place once the perch of this step is in the page.
+  useEffect(() => {
+    window.dispatchEvent(new Event(LOOK));
+  }, [active]);
+
+  function go(step: number) {
+    const free = room();
+    if (!track.current || free < 200) {
+      setActive(step);
+      setProgress(1);
+      return;
+    }
+    const start = track.current.getBoundingClientRect().top + window.scrollY - top();
+    window.scrollTo({ top: start + ((step + 0.4) / steps.length) * free });
+  }
 
   return (
-    <div>
-      <div ref={stage} className="pixel-paper overflow-hidden border border-ink bg-hover" data-cursor="none">
-        <NoviCanvas
-          onReady={(n) => {
-            setNovi(n);
-            return () => setNovi(null);
-          }}
-          span={1.62}
-          floor={0.1}
-          follow={0.4}
-          loadingAt="50%"
-          className="h-[190px] w-full md:h-[270px]"
-        />
+    <section
+      ref={track}
+      style={{ "--steps": steps.length } as React.CSSProperties}
+      className="border-t border-line [@media(height>=560px)]:h-[calc(100svh+var(--steps)*50svh)]"
+    >
+      <div
+        ref={screen}
+        className="flex flex-col justify-center py-8 [@media(height>=560px)]:sticky [@media(height>=560px)]:top-[92px] [@media(height>=560px)]:h-[calc(100svh-92px)] md:[@media(height>=560px)]:top-[64px] md:[@media(height>=560px)]:h-[calc(100svh-64px)]"
+      >
+        <h2 className="text-[27px] leading-[1.08] tracking-[-0.03em] text-ink md:text-[34px]">{heading}</h2>
+        <div className="pixel-paper mt-6 grid border border-ink bg-hover md:mt-8 md:grid-cols-4 md:gap-x-3">
+          {steps.map(
+            (step, i) =>
+              step.act && (
+                <NoviPerch
+                  key={step.title}
+                  act={step.act}
+                  off={i !== active}
+                  className="row-start-1 h-[200px] justify-center pb-3 max-md:col-start-1 md:h-[min(290px,36svh)] md:[--novi:min(190px,24svh)]"
+                />
+              ),
+          )}
+        </div>
+        <ol className="grid grid-cols-4 gap-x-2 md:gap-x-3">
+          {steps.map((step, i) => (
+            <li key={step.title}>
+              <button
+                type="button"
+                aria-current={i === active ? "step" : undefined}
+                onClick={() => go(i)}
+                className="group flex h-full w-full flex-col items-start pt-5 pb-4 text-left focus-visible:outline-none"
+              >
+                <span aria-hidden className="mb-4 block h-[7px] w-full bg-line pixel-bar group-hover:bg-sky group-focus-visible:bg-sky">
+                  <span
+                    className="block h-full bg-signal"
+                    style={{ width: `${i < active ? 100 : i === active ? Math.max(12, progress * 100) : 0}%` }}
+                  />
+                </span>
+                <span
+                  className={cn(
+                    "text-[13.5px] leading-tight font-medium group-hover:text-brand md:text-[18px]",
+                    i === active ? "text-brand" : "text-ink",
+                  )}
+                >
+                  {i + 1}. {step.title}
+                </span>
+                {step.text && <span className="mt-2 hidden text-[15.5px] leading-snug text-body md:block">{step.text}</span>}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p className="min-h-[4.2em] text-[17px] leading-snug text-body md:hidden">{steps[active].text}</p>
       </div>
-      <ol ref={list} className="grid grid-cols-2 gap-x-3 lg:grid-cols-4">
-        {steps.map((step, i) => (
-          <li key={step.title}>
-            <button
-              type="button"
-              aria-pressed={i === active}
-              onClick={() => {
-                setActive(i);
-                setPicked(true);
-              }}
-              className="group flex h-full w-full flex-col items-start pt-5 pb-4 text-left focus-visible:outline-none"
-            >
-              <span
-                aria-hidden
-                className={cn(
-                  "pixel-bar mb-4 h-[7px] transition-[width,background-color] duration-300 ease-[steps(8)]",
-                  i === active ? "w-full bg-signal" : "w-[28px] bg-line group-hover:w-[56px] group-hover:bg-brand group-focus-visible:w-[56px] group-focus-visible:bg-brand",
-                )}
-              />
-              <span className="text-[18px] leading-tight font-medium text-ink group-hover:text-brand">
-                {i + 1}. {step.title}
-              </span>
-              {step.text && <span className="mt-2 text-[15.5px] leading-snug text-body">{step.text}</span>}
-            </button>
-          </li>
-        ))}
-      </ol>
-    </div>
+    </section>
   );
 }

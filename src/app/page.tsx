@@ -120,7 +120,7 @@ export default function Home() {
       </section>
 
       <section id="projects" className="wrap scroll-mt-28 pt-24 pb-24 md:pt-36 md:pb-32">
-        <SectionHeading title="Things I build on my own" lead="From an AI finance agent to a robotic arm with its own gearbox." />
+        <SectionHeading title="Things I build on my own" lead="From an AI finance and tax agent platform to a robotic arm with its own gearbox." />
         <div className="mt-12 grid gap-x-4 gap-y-14 md:grid-cols-2">
           {projects.map((p, i) => (
             <Link

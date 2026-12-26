@@ -14,6 +14,9 @@ export const PALETTE = {
   t: "#148a96", // InvestAZ
   p: "#6638b6", // RWU purple
   c: "#00a9ce", // RWU cyan
+  r: "#d5180f", // Spectrum
+  q: "#fb7268", // Soluware coral
+  u: "#007db8", // Soluware blue
   // Skin and its shade, only used by the small people
   f: "#f2b48c",
   d: "#c98a66",
@@ -38,7 +41,7 @@ const ART = {
   check: ["bbbbbbbbbbbb", "bwwwwwwwwwwb", "bwwwwwwwwowb", "bwwwwwwwoowb", "bwowwwwoowwb", "bwoowwoowwwb", "bwwoooowwwwb", "bwwwoowwwwwb", "bwwwwwwwwwwb", "bbbbbbbbbbbb"],
   rover: ["..bbb.......", "..bsb.......", "...k........", "...k...yyyy.", "...k..yyyy..", ".ssssssssss.", ".soooooooos.", ".ssssssssss.", "..k..kk..k..", ".kkk.kk.kkk.", ".kwkkwwkkwk.", ".kkk.kk.kkk."],
   terminal: ["kkkkkkkkkkkk", "kokykskkkkkk", "kkkkkkkkkkkk", "kkskkkkkkkkk", "kkkskkkkkkkk", "kkkkskkkkkkk", "kkkskkkkkkkk", "kkskkyyyykkk", "kkkkkkkkkkkk", "kkkkkkkkkkkk"],
-  // Logos, redrawn as pixels: Notiva, Multroid, InvestAZ, RWU
+  // Logos, redrawn as pixels: Notiva, Multroid, InvestAZ, RWU, Spectrum, Soluware
   notiva: [
     "..nnnnnnnnnnnnnn..",
     ".nnnnnnnnnnnnnnnn.",
@@ -122,6 +125,45 @@ const ART = {
     "..ccccc....ccc.ccc",
     "..cc..cc...ccccccc",
     ".ccc..ccc...ccccc.",
+  ],
+  spectrum: [
+    "r.................r",
+    "r.r.............r.r",
+    "r.r.r.r.....r.r.r.r",
+    "r.r.r.r.r.r.r.r.r.r",
+    "r.r.r.r.r.r.r.r.r.r",
+    "r.r.r.r.r.r.r.r.r.r",
+    "r.r.r.r.r.r.r.r.r.r",
+    "r.r.r.r.r.r.r.r.r.r",
+    "r.r.r.r.r.r.r.r.r.r",
+    "r.r.r.r.r.r.r.r.r.r",
+    "r.r.r.r.r.r.r.r.r.r",
+    "...................",
+    "kkkkkkkkkkkkkkkkkkk",
+    "kwkwkwwwkwwkwkwwkwk",
+    "kkkkkkkkkkkkkkkkkkk",
+  ],
+  soluware: [
+    ".......qqqqqq....",
+    "......qqqqqq.....",
+    "....qqqqqqq......",
+    "...qqqqqqq.......",
+    "..qqqqqqq........",
+    ".qqqqqqq.........",
+    ".qqqqqq....u.....",
+    "qqqqqqq....uuuu..",
+    "qqqqqq.....uuuuu.",
+    "qqqqqq.....uuuuuu",
+    "qqqqqq.....uuuuuu",
+    ".qqqqq.....uuuuuu",
+    "..qqqq....uuuuuuu",
+    ".....q...uuuuuuu.",
+    ".........uuuuuu..",
+    "........uuuuuuu..",
+    ".......uuuuuuu...",
+    "......uuuuuuu....",
+    ".....uuuuuu......",
+    "....uuuuuu.......",
   ],
 } satisfies Record<string, string[]>;
 

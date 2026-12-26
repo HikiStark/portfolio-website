@@ -27,14 +27,14 @@ export const profile = {
 export const highlights = [
   { value: "~300", label: "people at the company whose whole backend I built" },
   { value: "7-axis", label: "robotic arm I designed, built and ran AI on" },
-  { value: "770+", label: "test files behind Notiva, my AI finance agent" },
+  { value: "770+", label: "test files behind Notiva, my AI finance and tax agent platform" },
 ];
 
 export const now: { title: string; text: string; href: string; linkLabel: string; sprite: SpriteName }[] = [
   {
     title: "Building Notiva",
     sprite: "notiva",
-    text: "An AI finance agent for freelancers in Germany. It is in pre-launch and being tested with users.",
+    text: "An AI finance and tax agent platform for freelancers in Germany. It is in pre-launch and being tested with users.",
     href: "/projects/notiva",
     linkLabel: "How Notiva works",
   },
@@ -56,6 +56,8 @@ export const now: { title: string; text: string; href: string; linkLabel: string
 
 export type Section = {
   heading: string;
+  /** What Novi says and does next to this section, on the Notiva page. */
+  novi?: { say: string; act: NoviAct };
   text?: string[];
   points?: string[];
   /** A left-to-right process, drawn as numbered steps. A scene is a small looping animation, an act is played by Novi. */
@@ -88,7 +90,7 @@ export type Entry = {
 export const experience: Entry[] = [
   {
     slug: "spectrum",
-    sprite: "bolt",
+    sprite: "spectrum",
     kind: "experience",
     name: "Spectrum Elektrotechnik",
     role: "Engineering & Sales, working student",
@@ -197,7 +199,7 @@ export const experience: Entry[] = [
   },
   {
     slug: "soluware",
-    sprite: "check",
+    sprite: "soluware",
     kind: "experience",
     name: "Soluware",
     role: "Working student, software development",
@@ -280,9 +282,9 @@ export const projects: Entry[] = [
     end: null,
     place: "Own project, built solo",
     status: "Pre-launch, testing with users",
-    tagline: "An AI finance agent for freelancers that only states numbers it can prove.",
+    tagline: "An AI finance and tax agent platform for freelancers that only states numbers it can prove.",
     summary:
-      "Notiva is an AI finance agent for freelancers and self-employed people in Germany. It reads bank data, Gmail and documents, and its agent Novi answers questions about money and tax.",
+      "Notiva is an AI finance and tax agent platform for freelancers and self-employed people in Germany. It reads bank data, Gmail and documents, and its agent Novi answers questions about money and tax.",
     facts: [
       { value: "Solo", label: "product, architecture and code" },
       { value: "770+", label: "test files" },
@@ -300,6 +302,7 @@ export const projects: Entry[] = [
       },
       {
         heading: "The rule the agent follows",
+        novi: { say: "If I can't prove a number, I don't say it.", act: "rule" },
         points: [
           "It only uses data that was calculated and proven by extraction and legal rules.",
           "When there is no proven rule, it shows the numbers involved.",
@@ -308,6 +311,7 @@ export const projects: Entry[] = [
       },
       {
         heading: "Security and privacy design",
+        novi: { say: "Every workspace has its own key.", act: "lock" },
         points: [
           "Row-level security in Postgres.",
           "A separate AES-256-GCM encryption key for every workspace.",
@@ -316,6 +320,7 @@ export const projects: Entry[] = [
       },
       {
         heading: "How I test it",
+        novi: { say: "Hiki sends agent swarms to break me. On purpose.", act: "dizzy" },
         points: [
           "Replayed agent runs check that the right tool is used to reach the right answer.",
           "Golden datasets and a mutation testing gate.",

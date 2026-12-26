@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       <div>
         <h2>1. Controller</h2>
         <p>
-          {profile.name}, {legal.addressLines.join(", ")}
+          {[profile.name, ...(legal.addressLines ?? ["Munich, Germany"])].join(", ")}
           <br />
           Email: <a href={`mailto:${profile.email}`}>{profile.email}</a> · Phone: {profile.phone}
         </p>

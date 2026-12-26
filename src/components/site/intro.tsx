@@ -1,11 +1,12 @@
 import { RIGHT_HALF } from "./logo";
 
 // The loading screen: the logo builds itself from falling pixels, then the screen breaks away
-// along the logo's diagonal. It runs before React, on the first page of a visit only, never
-// longer than two seconds, and any click, key or scroll ends it. The canvas is added outside
+// along the logo's diagonal. It runs before React on every page load and reload, but not for the
+// back button or links inside the site, never longer than two seconds, and any click, key or
+// scroll ends it. The canvas is added outside
 // <body> so it does not take part in hydration. Without JavaScript nothing covers the page.
 const SCRIPT = `(function(d,w){
-try{if(sessionStorage.getItem("booted"))return;sessionStorage.setItem("booted","1")}catch(e){return}
+var nav=performance.getEntriesByType("navigation")[0];if(nav&&nav.type==="back_forward")return;
 if(w.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 var c=d.createElement("canvas"),x=c.getContext("2d");if(!x)return;
 c.id="intro";c.setAttribute("aria-hidden","true");

@@ -1,20 +1,26 @@
 import Link from "next/link";
 import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import { entries, entryHref, period, type Entry, type Section } from "@/content/cv";
-import { NoviHeader } from "@/components/novi/novi-header";
+import { NoviGuide, NoviPerch } from "@/components/novi/novi-guide";
 import { NoviSteps } from "@/components/novi/novi-steps";
 import { CollectPart } from "@/components/pixel/parts";
 import { PixelCover } from "@/components/pixel/pixel-cover";
 import { Sprite } from "@/components/pixel/sprite";
 import { ButtonLink, Tag } from "@/components/site/primitives";
+import { cn } from "@/lib/utils";
 import { Steps } from "./steps";
 
+/** Left column of a section, with Novi's feet on the line below. */
+const PERCH = "mt-6 -mb-12 self-end md:col-start-1 md:row-start-2 md:mt-0 md:-mb-16";
+
 function SectionBody({ section }: { section: Section }) {
+  if (section.steps?.some((s) => s.act)) return <NoviSteps heading={section.heading} steps={section.steps} />;
+
   return (
     <section className="border-t border-line py-12 md:py-16">
-      <div className={section.steps ? "" : "grid gap-5 md:grid-cols-[1fr_1.6fr] md:gap-12"}>
+      <div className={section.steps ? "" : "grid gap-5 md:grid-cols-[1fr_1.6fr] md:grid-rows-[auto_1fr] md:gap-x-12"}>
         <h2 className="max-w-xl text-[27px] leading-[1.08] tracking-[-0.03em] text-ink md:text-[34px]">{section.heading}</h2>
-        <div className={section.steps ? "mt-5" : ""}>
+        <div className={section.steps ? "mt-5" : "md:col-start-2 md:row-span-2 md:row-start-1"}>
           {section.text?.map((t) => (
             <p key={t} className="mb-4 max-w-2xl text-[18px] leading-relaxed text-body last:mb-0">
               {t}
@@ -31,10 +37,11 @@ function SectionBody({ section }: { section: Section }) {
             </ul>
           )}
         </div>
+        {section.novi && <NoviPerch {...section.novi} className={PERCH} />}
       </div>
       {section.steps && (
         <div className="mt-10">
-          {section.steps.some((s) => s.act) ? <NoviSteps steps={section.steps} /> : <Steps steps={section.steps} />}
+          <Steps steps={section.steps} />
         </div>
       )}
     </section>
@@ -48,10 +55,11 @@ export function EntryPage({ entry }: { entry: Entry }) {
   const back = entry.kind === "experience" ? "All experience" : "All projects";
 
   return (
-    <article data-cursor={entry.sprite}>
+    <article data-cursor={entry.sprite} className={hasNovi ? "overflow-x-clip" : undefined}>
+      {hasNovi && <NoviGuide />}
       <CollectPart slug={entry.slug} />
       <header>
-        <div className="wrap grid md:grid-cols-[1fr_340px]">
+        <div className="wrap relative grid md:grid-cols-[1fr_340px]">
           <div className="pt-8 pb-8 md:py-10 md:pr-8">
             <Link href={`/#${entry.kind}`} data-cursor="back" className="text-[15px] text-body underline-offset-4 hover:text-ink hover:underline">
               {back}
@@ -82,27 +90,32 @@ export function EntryPage({ entry }: { entry: Entry }) {
               </div>
             )}
           </dl>
+          {hasNovi && (
+            <NoviPerch
+              say="Hi, I'm Novi. Scroll, I'll show you around."
+              act="hello"
+              reverse
+              className="absolute right-6 bottom-0 max-md:[--novi:92px] md:right-[430px]"
+            />
+          )}
         </div>
         <div className="pixel-paper relative overflow-hidden border-y border-rule">
-          <PixelCover
-            name={entry.sprite}
-            seed={index + 2}
-            shift={hasNovi ? -0.36 : 0}
-            className="block h-[240px] w-full md:h-[360px]"
-          />
-          {hasNovi && (
-            <NoviHeader className="absolute bottom-0 left-[calc(50%+96px)] h-[190px] w-[230px] -translate-x-1/2 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-brand md:left-[calc(50%+150px)] md:h-[290px] md:w-[360px]" />
-          )}
+          <PixelCover name={entry.sprite} seed={index + 2} className="block h-[240px] w-full md:h-[360px]" />
         </div>
       </header>
 
-      <div className="wrap pt-16 pb-24 md:pt-24">
+      <div className={cn("wrap pt-16 md:pt-24", !hasNovi && "pb-24")}>
         <p className="max-w-4xl text-[26px] leading-[1.24] tracking-[-0.022em] text-ink md:text-[38px]">{entry.summary}</p>
-        {entry.link && (
-          <ButtonLink href={entry.link.href} target="_blank" rel="noopener noreferrer" className="mt-8">
-            {entry.link.label} <ArrowUpRightIcon className="size-4 stroke-2" />
-          </ButtonLink>
-        )}
+        <div className="flex flex-wrap items-start justify-between gap-x-10">
+          {entry.link && (
+            <ButtonLink href={entry.link.href} target="_blank" rel="noopener noreferrer" className="mt-8">
+              {entry.link.label} <ArrowUpRightIcon className="size-4 stroke-2" />
+            </ButtonLink>
+          )}
+          {hasNovi && (
+            <NoviPerch say="Hiki built me solo. 770+ test files keep me honest." act="proud" reverse className="mt-10 -mb-16 ml-auto" />
+          )}
+        </div>
 
         {entry.facts.length > 0 && (
           <dl className="mt-16 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
@@ -121,13 +134,14 @@ export function EntryPage({ entry }: { entry: Entry }) {
           {entry.sections.map((section) => (
             <SectionBody key={section.heading} section={section} />
           ))}
-          <section className="grid gap-5 border-t border-line py-12 md:grid-cols-[1fr_1.6fr] md:gap-12 md:py-16">
+          <section className="grid gap-5 border-t border-line py-12 md:grid-cols-[1fr_1.6fr] md:grid-rows-[auto_1fr] md:gap-x-12 md:py-16">
             <h2 className="text-[27px] leading-[1.08] tracking-[-0.03em] text-ink md:text-[34px]">Tools and skills</h2>
-            <ul className="flex flex-wrap content-start gap-1.5">
+            <ul className="flex flex-wrap content-start gap-1.5 md:col-start-2 md:row-span-2 md:row-start-1">
               {entry.stack.map((item) => (
                 <Tag key={item}>{item}</Tag>
               ))}
             </ul>
+            {hasNovi && <NoviPerch say="That was the tour. More questions? Ask Hiki in the chat." act="party" className={PERCH} />}
           </section>
         </div>
       </div>

@@ -1,8 +1,8 @@
 // Details for /impressum and /privacy.
-// TODO(Hiki): replace the placeholder address before deploying — § 5 DDG
-// requires a full postal address (no P.O. box) in the Impressum.
 export const legal = {
-  addressLines: ["[Street and house number]", "[Postcode] Munich", "Germany"],
+  // Hiki's decision: the postal address is not public, visitors ask for it by email.
+  // To publish one later, for example of an address service, fill in the lines.
+  addressLines: null as string[] | null,
   // VAT ID (USt-IdNr.) — only if you have one; leave null otherwise.
   vatId: null as string | null,
   updated: "26 December 2026",

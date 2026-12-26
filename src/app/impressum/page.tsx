@@ -8,20 +8,29 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+const ADDRESS_REQUEST = `mailto:${profile.email}?subject=${encodeURIComponent("Postal address request")}&body=${encodeURIComponent(
+  "Hi Hiki,\n\nplease send me your postal address. I need it for:\n\n",
+)}`;
+
 export default function ImpressumPage() {
   return (
     <LegalPage eyebrow="Impressum" title="Legal notice">
       <div>
-        <h2>Information pursuant to § 5 DDG</h2>
+        <h2>Who runs this site</h2>
         <p>
           {profile.name}
-          {legal.addressLines.map((line) => (
+          {legal.addressLines?.map((line) => (
             <span key={line}>
               <br />
               {line}
             </span>
           ))}
         </p>
+        {!legal.addressLines && (
+          <p>
+            Need my postal address? <a href={ADDRESS_REQUEST}>Ask me for it by email</a> and I will send it to you.
+          </p>
+        )}
       </div>
       <div>
         <h2>Contact</h2>
@@ -39,7 +48,7 @@ export default function ImpressumPage() {
       )}
       <div>
         <h2>Responsible for content pursuant to § 18 (2) MStV</h2>
-        <p>{profile.name}, address as above.</p>
+        <p>{profile.name}, address {legal.addressLines ? "as above" : "on request"}.</p>
       </div>
     </LegalPage>
   );

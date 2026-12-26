@@ -3,32 +3,40 @@
 
 import {
   AnimationMixer,
+  Color,
+  DoubleSide,
   Group,
   LoopOnce,
   LoopRepeat,
+  Mesh,
+  MeshBasicMaterial,
   PerspectiveCamera,
+  PlaneGeometry,
   PMREMGenerator,
   Scene,
   WebGLRenderer,
   type AnimationAction,
   type Object3D,
 } from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { clone } from "three/addons/utils/SkeletonUtils.js";
+
+import { clamp } from "./pixels";
 
 const MODEL = "/models/novi.glb";
 
 /** What Novi can do, as the clips that play one after the other. */
 const ACTS = {
-  hello: ["WaveHello"],
-  notice: ["Notice"],
+  hello: ["Welcome", "WaveHello"],
+  proud: ["Nod", "Yay"],
   connect: ["Key", "CheckInbox_In", "CheckInbox_Hold", "CheckInbox_Out"],
-  extract: ["Search_In", "Search_Hold", "Search_Out"],
+  extract: ["Search_In", "Search_Hold", "Search_Out", "Scan"],
   calculate: ["Think", "Clipboard_In", "Clipboard_Hold", "Clipboard_Out"],
   answer: ["Talk", "Present_In", "Present_Hold", "Present_Out"],
-  party: ["Celebrate"],
+  rule: ["Think", "Nod"],
+  lock: ["Locked_In", "Locked_Hold", "Locked_Out"],
+  party: ["Celebrate", "Bye"],
   peek: ["Peek_In", "Peek_Hold", "Peek_Out", "WaveHello"],
   poke1: ["Poke_A"],
   poke2: ["Poke_B"],
@@ -36,6 +44,9 @@ const ACTS = {
   dizzy: ["Dizzy"],
   sleep: ["Sleep_In", "Sleep_Hold"],
   wake: ["Sleep_Out"],
+  fidget1: ["Fidget_A"],
+  fidget2: ["Fidget_B"],
+  fidget3: ["Fidget_C"],
 } as const satisfies Record<string, readonly string[]>;
 export type NoviAct = keyof typeof ACTS;
 
@@ -45,13 +56,47 @@ const POSES: Partial<Record<NoviAct, string>> = {
   extract: "Search_Hold",
   calculate: "Clipboard_Hold",
   answer: "Present_Hold",
+  lock: "Locked_Hold",
 };
 
 const FADE = 0.18;
 const FOV = 20;
 /** Sizes of one drawn pixel while Novi comes into focus after loading. */
-const FOCUS = [18, 12, 8, 5, 3];
+const FOCUS = [18, 12, 8, 5, 3, 1];
 const FOCUS_MS = 90;
+/** The same while Novi travels: 3D at rest, pixels on the way. */
+const TRAVEL = [1, 4, 7, 10, 10, 10, 7, 4, 1];
+
+/**
+ * The lights of Novi's own app, so the colours are the same here: white and blue panels in a
+ * grey room. They are only seen as reflections.
+ */
+const ROOM = 0.807;
+const LIGHTS: { at: Vec; turn: [number, number, number, number]; w: number; h: number; watts: number; color?: Vec }[] = [
+  { at: [-2.4, 3.6, 3.2], turn: [0.8976, -0.1024, 0.2992, 0.3071], w: 2.6, h: 1.8, watts: 230 },
+  { at: [3.4, 1.2, 2.8], turn: [0.9015, 0.0336, -0.4255, 0.0712], w: 3.5, h: 3.5, watts: 45 },
+  { at: [-3, 2.2, -2.4], turn: [0.4238, -0.1864, 0.8818, 0.0896], w: 1.2, h: 3, watts: 320 },
+  { at: [3, 2.4, -2.2], turn: [0.4395, 0.2086, -0.8673, 0.1057], w: 1.2, h: 3, watts: 320 },
+  { at: [0, 4.4, -0.6], turn: [0, 0.6511, -0.759, 0], w: 3.4, h: 2.2, watts: 100 },
+  { at: [0.6, 2.2, 5], turn: [0.985, 0.0097, -0.0589, 0.1618], w: 5, h: 5, watts: 40 },
+  { at: [0, 0.25, 4], turn: [-0.9995, 0, 0, 0.0312], w: 4, h: 4, watts: 250, color: [0.72, 0.84, 1] },
+];
+type Vec = [number, number, number];
+const WHITE: Vec = [1, 1, 1];
+
+function lightRoom() {
+  const room = new Scene();
+  room.background = new Color().setRGB(ROOM, ROOM, ROOM);
+  for (const { at, turn, w, h, watts, color = WHITE } of LIGHTS) {
+    const material = new MeshBasicMaterial({ side: DoubleSide });
+    material.color.setRGB(...color).multiplyScalar((watts / (Math.PI * w * h)) * 0.18);
+    const panel = new Mesh(new PlaneGeometry(w, h), material);
+    panel.position.set(...at);
+    panel.quaternion.set(...turn);
+    room.add(panel);
+  }
+  return room;
+}
 
 let model: Promise<GLTF> | null = null;
 function loadModel() {
@@ -95,22 +140,22 @@ export class Novi {
   private pointer: { x: number; y: number } | null = null;
   private yaw = 0;
   private pitch = 0;
-  private move = { from: 0, to: 0, at: 1 };
+  private trip: { turn: number; ms: number; start: number } | null = null;
   private lift: { value: number; target: number };
-  private focus = 0;
-  private focusedAt = 0;
+  private born = 0;
+  /** Size of one drawn pixel, 1 is sharp. */
+  private grain = FOCUS[0];
 
   private constructor(
+    private readonly host: HTMLElement,
     private readonly renderer: WebGLRenderer,
     root: Object3D,
     gltf: GLTF,
     private readonly options: NoviOptions,
   ) {
-    const room = new RoomEnvironment();
     const pmrem = new PMREMGenerator(renderer);
-    const environment = pmrem.fromScene(room, 0.04);
+    const environment = pmrem.fromScene(lightRoom());
     this.scene.environment = environment.texture;
-    room.dispose();
     pmrem.dispose();
 
     // Skinned parts leave the bounds of their rest pose, so they must not be culled by them.
@@ -133,9 +178,9 @@ export class Novi {
     const renderer = new WebGLRenderer({ antialias: true, alpha: true });
     const canvas = renderer.domElement;
     canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block";
-    const novi = new Novi(renderer, clone(gltf.scene), gltf, options);
+    const novi = new Novi(host, renderer, clone(gltf.scene), gltf, options);
     host.append(canvas);
-    novi.measure(host);
+    novi.measure();
     novi.listen(host);
     return novi;
   }
@@ -151,12 +196,9 @@ export class Novi {
     this.next();
   }
 
-  /** Moves to a horizontal position given in CSS pixels from the left edge. */
-  moveTo(px: number, instantly = false) {
-    const to = ((px - this.width / 2) / this.height) * this.options.span;
-    if (instantly || this.options.still) this.move = { from: to, to, at: 1 };
-    else if (Math.abs(to - this.move.to) > 0.01) this.move = { from: this.rig.position.x, to, at: 0 };
-    this.redraw();
+  /** Turns towards the way (-1 to 1) and dissolves into pixels while the host is moved for `ms`. */
+  travel(turn: number, ms: number) {
+    if (!this.options.still) this.trip = { turn, ms, start: performance.now() };
   }
 
   /** Comes up from below the canvas (0) or sinks back (1). Values between leave a part showing. */
@@ -176,7 +218,7 @@ export class Novi {
   }
 
   private listen(host: HTMLElement) {
-    const resizer = new ResizeObserver(() => this.measure(host));
+    const resizer = new ResizeObserver(() => this.measure());
     resizer.observe(host);
 
     const watcher = new IntersectionObserver(([entry]) => {
@@ -201,24 +243,27 @@ export class Novi {
       () => window.removeEventListener("pointerdown", point),
     );
     if (this.options.still) {
-      this.focus = FOCUS.length;
+      this.grain = 1;
+      this.resize();
       this.pose("Idle");
     } else this.next();
   }
 
-  private measure(host: HTMLElement) {
-    const box = host.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    this.width = box.width;
-    this.height = box.height;
+  /** Takes the size of the host. Also called by whoever moves the host to another place. */
+  measure() {
+    // Not the bounding box, which includes a running move.
+    const { offsetWidth, offsetHeight } = this.host;
+    if (!offsetWidth || !offsetHeight || (offsetWidth === this.width && offsetHeight === this.height)) return;
+    this.width = offsetWidth;
+    this.height = offsetHeight;
     this.resize();
   }
 
   private resize() {
     const { span, floor = 0.06 } = this.options;
-    const sharp = this.focus >= FOCUS.length;
+    const sharp = this.grain === 1;
     this.renderer.domElement.style.imageRendering = sharp ? "" : "pixelated";
-    this.renderer.setPixelRatio(sharp ? Math.min(window.devicePixelRatio || 1, 2) : 1 / FOCUS[this.focus]);
+    this.renderer.setPixelRatio(sharp ? Math.min(window.devicePixelRatio || 1, 2) : 1 / this.grain);
     this.renderer.setSize(this.width, this.height, false);
     const middle = span / 2 - floor;
     this.camera.aspect = this.width / this.height;
@@ -277,37 +322,34 @@ export class Novi {
     this.frame = requestAnimationFrame(this.tick);
     const dt = Math.min((now - this.last) / 1000, 0.1);
     this.last = now;
-    if (this.focus < FOCUS.length) {
-      this.focusedAt ||= now;
-      const step = Math.min(Math.floor((now - this.focusedAt) / FOCUS_MS), FOCUS.length);
-      if (step !== this.focus) {
-        this.focus = step;
-        this.resize();
-      }
+    this.born ||= now;
+    const way = this.trip ? (now - this.trip.start) / this.trip.ms : 1;
+    if (way >= 1) this.trip = null;
+    const grain = Math.max(
+      FOCUS[Math.min(Math.floor((now - this.born) / FOCUS_MS), FOCUS.length - 1)],
+      this.trip ? TRAVEL[Math.floor(clamp(way) * TRAVEL.length)] : 1,
+    );
+    if (grain !== this.grain) {
+      this.grain = grain;
+      this.resize();
     }
     this.mixer.update(dt);
     this.draw(dt);
   };
 
   private draw(dt: number) {
-    const { span, floor = 0.06, follow = 1 } = this.options;
-    const { rig, move, lift } = this;
-
-    move.at = Math.min(1, move.at + dt / 0.7);
-    const ease = move.at * move.at * (3 - 2 * move.at);
-    const hop = Math.sin(Math.PI * move.at);
-    rig.position.x = move.from + (move.to - move.from) * ease;
+    const { floor = 0.06, follow = 1 } = this.options;
+    const { rig, lift } = this;
     lift.value += (lift.target - lift.value) * (1 - Math.exp(-dt * 9));
-    rig.position.y = hop * 0.16 - lift.value * (1.25 + floor);
+    rig.position.y = -lift.value * (1.25 + floor);
 
     let yaw = 0;
     let pitch = 0;
-    if (this.pointer) {
-      const x = this.width / 2 + (rig.position.x / span) * this.height;
-      yaw = Math.max(-1, Math.min(1, (this.pointer.x - x) / 420)) * 0.6 * follow;
-      pitch = Math.max(-1, Math.min(1, (this.pointer.y - this.height * 0.6) / 420)) * 0.24 * follow;
+    if (this.trip) yaw = this.trip.turn;
+    else if (this.pointer) {
+      yaw = clamp((this.pointer.x - this.width / 2) / 420, -1, 1) * 0.6 * follow;
+      pitch = clamp((this.pointer.y - this.height * 0.6) / 420, -1, 1) * 0.24 * follow;
     }
-    yaw += Math.sign(move.to - move.from) * hop * 0.7;
     const k = 1 - Math.exp(-dt * 7);
     this.yaw += (yaw - this.yaw) * k;
     this.pitch += (pitch - this.pitch) * k;

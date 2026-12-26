@@ -17,20 +17,17 @@ const cellFor = Object.fromEntries(
 export function PixelCover({
   name,
   seed = 1,
-  shift = 0,
   className,
 }: {
   name: SpriteName;
   seed?: number;
-  /** Moves the symbol sideways, as a share of the cover's height, to make room next to it. */
-  shift?: number;
   className?: string;
 }) {
   const scene = useCallback(
     ({ cols, rows, cell }: { cols: number; rows: number; cell: number }) => {
       const sprite = SPRITES[name];
       const scale = SCALE;
-      const left = Math.round((cols - sprite.w * scale) / 2 + shift * rows);
+      const left = Math.round((cols - sprite.w * scale) / 2);
       const top = Math.round((rows - sprite.h * scale) / 2);
       const solid = new Set<number>();
       for (const p of sprite.pixels)
@@ -70,7 +67,7 @@ export function PixelCover({
         }
       };
     },
-    [name, seed, shift],
+    [name, seed],
   );
   return <PixelCanvas scene={scene} cell={cellFor[name]} fps={20} className={className} />;
 }

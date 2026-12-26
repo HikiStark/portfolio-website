@@ -173,12 +173,6 @@
   }
 }
 
-@keyframes novi-blink {
-  80% {
-    opacity: 0;
-  }
-}
-
 @keyframes read-along {
   from {
     color: var(--color-line);
