@@ -3,6 +3,7 @@ import { Host_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { PersistentChat } from "@/components/shared/persistent-chat";
 import { Intro } from "@/components/site/intro";
+import { PageTransition } from "@/components/site/page-transition";
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { PixelCursor } from "@/components/pixel/cursor";
@@ -37,6 +38,7 @@ export default function RootLayout({
         <Footer />
         <PersistentChat />
         <PixelCursor />
+        <PageTransition />
         <Analytics />
       </body>
     </html>
