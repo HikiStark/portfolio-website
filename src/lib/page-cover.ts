@@ -4,11 +4,13 @@
 
 import { clamp, hash, PALETTE, SPRITES, word, type Pixel, type PixelColor, type Sprite } from "./pixels";
 
-/** Seconds. Together about one, when the next page is ready in time. */
-const CLOSE = 0.26;
-const BUILD = 0.5;
-const HOLD = 0.08;
-const OPEN = 0.32;
+/** Seconds. Together about two, when the next page is ready in time. */
+const CLOSE = 0.36;
+const BUILD = 1.15;
+const HOLD = 0.25;
+const OPEN = 0.5;
+/** Opens faster for a visitor who clicked or pressed a key. */
+const HURRY = 0.25;
 /** A page that needs longer than this is shown as it is. */
 const LONGEST = 6;
 
@@ -45,7 +47,7 @@ const lock =
 /** Milled out of the block line by line, with sparks at the tool. */
 const mill: Motion = ({ x, y }, u, { w, h }) => {
   const along = y % 2 ? 1 - x / w : x / w;
-  const behind = u * 1.06 - (y + along) / h;
+  const behind = u * 1.08 - (y + along) / h;
   if (behind < 0) return null;
   return { c: behind < 0.03 ? "y" : behind < 0.07 ? "o" : undefined };
 };
@@ -166,7 +168,7 @@ export function coverPage({ sprite, back, paint, motion }: Look, onClosed: () =>
     const u = clamp((time - CLOSE * 0.4) / BUILD);
     const built = time > CLOSE * 0.4 + BUILD + HOLD;
     if (!opening && closed && arrived && (built || hurry)) opening = now;
-    const out = opening ? (now - opening) / 1000 / OPEN : 0;
+    const out = opening ? (now - opening) / 1000 / (hurry ? HURRY : OPEN) : 0;
     if (out >= 1) return remove();
 
     // Both ways the wall runs along the diagonal of my logo, from bottom left to top right.
