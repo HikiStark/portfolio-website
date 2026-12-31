@@ -320,7 +320,7 @@ export const projects: Entry[] = [
       },
       {
         heading: "How I test it",
-        novi: { say: "Hiki sends agent swarms to break me. On purpose.", act: "dizzy" },
+        novi: { say: "Hiki sends agent swarms to break me. On purpose.", act: "swarm" },
         points: [
           "Replayed agent runs check that the right tool is used to reach the right answer.",
           "Golden datasets and a mutation testing gate.",

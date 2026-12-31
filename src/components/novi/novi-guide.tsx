@@ -10,9 +10,9 @@ export const LOOK = "novi:look";
 
 /** Novi's canvas in world units. Novi is 1.17 tall with the antenna, the rest is room for arms and jumps. */
 const TALL = 1.17;
-const SPAN = 1.75;
+const SPAN = 1.79;
 const WIDE = 2.7;
-const FLOOR = 0.06;
+const FLOOR = 0.1;
 
 const POKES: NoviAct[] = ["poke1", "poke2", "poke3", "dizzy"];
 const FIDGETS: NoviAct[] = ["fidget1", "fidget2", "fidget3"];
@@ -41,7 +41,8 @@ export function NoviPerch({
       {say && (
         <p
           className={cn(
-            "pixel-corners mb-10 max-w-[215px] translate-y-2 bg-brand px-4 py-3 text-[15px] leading-snug text-white opacity-0 transition-[opacity,translate] duration-200 ease-[steps(4)] peer-data-here:translate-y-0 peer-data-here:opacity-100",
+            // Above Novi, so nothing that flies around covers the words.
+            "pixel-corners relative z-25 mb-10 max-w-[215px] translate-y-2 bg-brand px-4 py-3 text-[15px] leading-snug text-white opacity-0 transition-[opacity,translate] duration-200 ease-[steps(4)] peer-data-here:translate-y-0 peer-data-here:opacity-100",
             reverse && "max-md:hidden",
           )}
         >
@@ -84,7 +85,7 @@ export function NoviGuide() {
 }
 
 async function guide(page: HTMLElement, host: HTMLElement, body: HTMLElement, still: boolean, signal: AbortSignal) {
-  const { Novi } = await import("@/lib/novi");
+  const { Novi, CROUCH_MS } = await import("@/lib/novi");
   const novi = await Novi.create(host, { span: SPAN, floor: FLOOR, follow: 0.8, still }, signal);
   if (!novi) return;
 
@@ -107,10 +108,11 @@ async function guide(page: HTMLElement, host: HTMLElement, body: HTMLElement, st
         novi.play("sleep");
       } else novi.play(FIDGETS[count++ % FIDGETS.length], rest);
     }, FIDGET_MS);
+  const act = () => perch?.dataset.noviPerch as NoviAct;
   const perform = () => {
     asleep = false;
     window.clearTimeout(timer);
-    if (perch) novi.play(perch.dataset.noviPerch as NoviAct, rest);
+    novi.play(act(), rest);
   };
 
   const look = () => {
@@ -128,6 +130,10 @@ async function guide(page: HTMLElement, host: HTMLElement, body: HTMLElement, st
 
   const hop = (to: HTMLElement) => {
     const from = perch && host.getBoundingClientRect();
+    // Already in the air there is nothing to push off from.
+    const crouch = !!from && flight?.playState !== "running";
+    asleep = false;
+    window.clearTimeout(timer);
     if (perch) delete perch.dataset.here;
     flight?.cancel();
     perch = to;
@@ -146,21 +152,19 @@ async function guide(page: HTMLElement, host: HTMLElement, body: HTMLElement, st
     const dy = from ? clamp(from.bottom - at.bottom, -high, high) : -at.bottom;
     const size = from ? from.height / at.height : 1;
     const far = Math.hypot(dx, dy);
-    const ms = clamp(520 + far * 0.55, 600, 950);
+    const ms = clamp(450 + far * 0.47, 520, 820);
     const arc = from ? clamp(far * 0.22, 40, 120) : 0;
     const frames = Array.from({ length: 21 }, (_, i): Keyframe => {
       const p = i / 20;
       const left = 1 - p * p * (3 - 2 * p);
       const scale = 1 + (size - 1) * left;
-      return { transform: `translate(${dx * left}px, ${dy * left - Math.sin(Math.PI * p) * arc}px) scale(${scale})`, offset: p * 0.86 };
+      return { transform: `translate(${dx * left}px, ${dy * left - Math.sin(Math.PI * p) * arc}px) scale(${scale})`, offset: p };
     });
-    // Lands with a small squash.
-    frames.push({ transform: "scale(1.07, 0.9)", offset: 0.92 }, { transform: "none", offset: 1 });
-    novi.travel(clamp(-dx / 160, -1, 1) * 0.9, ms * 0.86);
-    flight = host.animate(frames, { duration: ms });
+    novi.travel(clamp(-dx / 160, -1, 1) * 0.9, ms, crouch);
+    flight = host.animate(frames, { duration: ms, delay: crouch ? CROUCH_MS : 0, fill: "backwards" });
     flight.onfinish = () => {
       to.dataset.here = "";
-      perform();
+      novi.land(act(), rest);
     };
   };
 

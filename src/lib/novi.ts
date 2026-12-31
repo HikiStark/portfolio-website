@@ -28,14 +28,15 @@ const MODEL = "/models/novi.glb";
 
 /** What Novi can do, as the clips that play one after the other. */
 const ACTS = {
-  hello: ["Welcome", "WaveHello"],
+  hello: ["Welcome", "LookDown", "WaveHello"],
   proud: ["Nod", "Yay"],
-  connect: ["Key", "CheckInbox_In", "CheckInbox_Hold", "CheckInbox_Out"],
-  extract: ["Search_In", "Search_Hold", "Search_Out", "Scan"],
-  calculate: ["Think", "Clipboard_In", "Clipboard_Hold", "Clipboard_Out"],
-  answer: ["Talk", "Present_In", "Present_Hold", "Present_Out"],
-  rule: ["Think", "Nod"],
+  connect: ["Plug_In", "Plug_Hold", "Plug_Out"],
+  extract: ["Receipt_In", "Receipt_Hold", "Receipt_Out"],
+  calculate: ["Calc_In", "Calc_Hold", "Calc_Out"],
+  answer: ["Book_In", "Book_Hold", "Book_Out"],
+  rule: ["Stamp"],
   lock: ["Locked_In", "Locked_Hold", "Locked_Out"],
+  swarm: ["Swarm"],
   party: ["Celebrate", "Bye"],
   peek: ["Peek_In", "Peek_Hold", "Peek_Out", "WaveHello"],
   poke1: ["Poke_A"],
@@ -50,16 +51,25 @@ const ACTS = {
 } as const satisfies Record<string, readonly string[]>;
 export type NoviAct = keyof typeof ACTS;
 
-/** The frame that shows an act best when nothing may move. */
-const POSES: Partial<Record<NoviAct, string>> = {
-  connect: "CheckInbox_Hold",
-  extract: "Search_Hold",
-  calculate: "Clipboard_Hold",
-  answer: "Present_Hold",
-  lock: "Locked_Hold",
+/** The moment that shows an act best when nothing may move: the clip and how far into it, 0 to 1. */
+const POSES: Partial<Record<NoviAct, [clip: string, at: number]>> = {
+  connect: ["Plug_Hold", 0.5],
+  extract: ["Receipt_Hold", 0.5],
+  calculate: ["Calc_Hold", 0.6],
+  answer: ["Book_Hold", 0.5],
+  rule: ["Stamp", 0.67],
+  lock: ["Locked_Hold", 0.5],
+  swarm: ["Swarm", 0.3],
 };
 
+/** Clips that go on until something else is played. */
+const ENDLESS = ["Idle", "Sleep_Hold", "Hop_Hold"];
+/** Crouching before a hop, in ms. The length of "Hop_In". */
+export const CROUCH_MS = 250;
+
 const FADE = 0.18;
+/** The clips of a hop are too short for the normal fade. */
+const HOP_FADE = 0.06;
 const FOV = 20;
 /** Sizes of one drawn pixel while Novi comes into focus after loading. */
 const FOCUS = [18, 12, 8, 5, 3, 1];
@@ -188,17 +198,25 @@ export class Novi {
   /** Plays an act once, then calls `done`. Without another act Novi goes back to idling. */
   play(act: NoviAct, done?: () => void) {
     if (this.options.still) {
-      this.pose(POSES[act] ?? "Idle");
+      this.pose(...(POSES[act] ?? (["Idle", 0.5] as const)));
       return;
     }
-    this.queue = [...ACTS[act]];
-    this.onDone = done ?? null;
-    this.next();
+    this.run(ACTS[act], done);
   }
 
-  /** Turns towards the way (-1 to 1) and dissolves into pixels while the host is moved for `ms`. */
-  travel(turn: number, ms: number) {
-    if (!this.options.still) this.trip = { turn, ms, start: performance.now() };
+  /** Like `play`, but Novi touches the ground first. */
+  land(act: NoviAct, done?: () => void) {
+    this.run(["Hop_Out", ...ACTS[act]], done);
+  }
+
+  /**
+   * Turns towards the way (-1 to 1) and dissolves into pixels while the host is moved for `ms`.
+   * With `crouch` Novi pushes off first, so the host has to wait for `CROUCH_MS`.
+   */
+  travel(turn: number, ms: number, crouch: boolean) {
+    if (this.options.still) return;
+    this.trip = { turn, ms, start: performance.now() + (crouch ? CROUCH_MS : 0) };
+    this.run(crouch ? ["Hop_In", "Hop_Hold"] : ["Hop_Hold"]);
   }
 
   /** Comes up from below the canvas (0) or sinks back (1). Values between leave a part showing. */
@@ -274,41 +292,48 @@ export class Novi {
     this.draw(0);
   }
 
+  private run(clips: readonly string[], done?: () => void) {
+    this.queue = [...clips];
+    this.onDone = done ?? null;
+    this.next();
+  }
+
   private next(): void {
     const name = this.queue.shift();
-    if (name) return this.start(name, false);
+    if (name) return this.start(name);
     // `done` may start the next act, which would replace the idle right away.
     const done = this.onDone;
     this.onDone = null;
-    this.start("Idle", true);
+    this.start("Idle");
     done?.();
   }
 
-  private start(name: string, loop: boolean): void {
+  private start(name: string): void {
     const action = this.actions.get(name);
     if (!action) return this.next();
     const before = this.current;
     this.current = action;
-    if (before === action && loop) return;
+    const endless = ENDLESS.includes(name);
+    if (before === action && endless) return;
     // A held pose is short, so it plays twice before the next clip.
-    const hold = name.endsWith("_Hold");
-    if (name === "Sleep_Hold") loop = true;
-    action.reset().setLoop(loop || hold ? LoopRepeat : LoopOnce, loop ? Infinity : hold ? 2 : 1);
+    const times = endless ? Infinity : name.endsWith("_Hold") ? 2 : 1;
+    action.reset().setLoop(times > 1 ? LoopRepeat : LoopOnce, times);
     action.clampWhenFinished = true;
     action.enabled = true;
     action.setEffectiveWeight(1).play();
     if (before && before !== action) {
-      before.fadeOut(FADE);
-      action.fadeIn(FADE);
+      const fade = name.startsWith("Hop_") ? HOP_FADE : FADE;
+      before.fadeOut(fade);
+      action.fadeIn(fade);
     }
   }
 
-  private pose(name: string) {
+  private pose(name: string, at = 0.5) {
     const action = this.actions.get(name);
     if (!action) return;
     this.mixer.stopAllAction();
     action.reset().play();
-    action.time = action.getClip().duration / 2;
+    action.time = action.getClip().duration * at;
     this.mixer.update(0);
     this.redraw();
   }
